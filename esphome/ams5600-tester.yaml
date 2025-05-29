@@ -1,0 +1,167 @@
+esphome:
+  name: ams5600-tester
+  friendly_name: ams5600 tester
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "IhRpK+bszFfnrXI6AhixJPwYVy0EMzVdvMpZHiqMWVM="
+
+ota:
+  - platform: esphome
+    password: "19c44cfa80523447d17f258e5ada00b7"
+
+wifi:
+  ssid: samana-pot-2.4
+  password: aaabbbcc
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Ams5600-Tester Fallback Hotspot"
+    password: "7VIBNyHilE1r"
+web_server:
+  port: 80
+
+captive_portal:
+    
+i2c:
+  sda: GPIO21
+  scl: GPIO22
+  scan: true
+  id: bus_a
+
+pcf8574:
+  - id: pcf_hub
+    address: 0x20
+    i2c_id: bus_a
+    pcf8575: false
+
+stepper:
+  - platform: uln2003
+    id: my_stepper
+    pin_a:
+      pcf8574: pcf_hub
+      number: 0
+      mode: OUTPUT
+    pin_b:
+      pcf8574: pcf_hub
+      number: 1
+      mode: OUTPUT
+    pin_c:
+      pcf8574: pcf_hub
+      number: 2
+      mode: OUTPUT
+    pin_d:
+      pcf8574: pcf_hub
+      number: 3
+      mode: OUTPUT
+    max_speed: 250
+    acceleration: 100
+    deceleration: 100
+    sleep_when_done: true
+#stepper:
+#  - platform: uln2003
+#    id: my_stepper
+#    pin_a: GPIO14
+#    pin_b: GPIO27
+#    pin_c: GPIO26
+#    pin_d: GPIO25
+#    max_speed: 500 steps/s
+#    acceleration: 200
+#    deceleration: 200
+#    sleep_when_done: true
+text_sensor:
+  - platform: template
+    name: "I2C Devices Found"
+    id: i2c_result
+    update_interval: never
+
+as5600:
+  id: my_as5600
+
+button:
+  - platform: template
+    name: "Scan I2C Bus"
+    on_press:
+      - lambda: |-
+          std::string result = "";
+          for (uint8_t addr = 1; addr < 127; addr++) {
+            auto err = id(bus_a).write(addr, nullptr, 0, true);
+            if (err == i2c::ERROR_OK) {
+              char buf[8];
+              snprintf(buf, sizeof(buf), "0x%02X ", addr);
+              result += buf;
+            }
+          }
+          if (result.empty()) result = "none";
+          id(i2c_result).publish_state(result);
+
+  - platform: template
+    name: "Stepper +1 tour"
+    on_press:
+      then:
+        - stepper.set_target:
+            id: my_stepper
+            target: !lambda 'return id(my_stepper).current_position + 2048;'
+
+  - platform: template
+    name: "Stepper -1 tour"
+    on_press:
+      then:
+        - stepper.set_target:
+            id: my_stepper
+            target: !lambda 'return id(my_stepper).current_position - 2048;'
+
+  - platform: template
+    name: "Stepper position zéro"
+    on_press:
+      then:
+        - stepper.set_target:
+            id: my_stepper
+            target: 0
+
+  - platform: template
+    name: "Stepper reset position"
+    on_press:
+      then:
+        - stepper.report_position:
+            id: my_stepper
+            position: 0
+
+sensor:
+  - platform: as5600
+    update_interval: 1s
+    name: Angle
+    unit_of_measurement: '°'
+    accuracy_decimals: 2
+    icon: mdi:rotate-right
+    filters:
+      - delta: 1
+      - lambda: 'return x * as5600::RAW_TO_DEGREES * id(my_as5600).get_range_scale();'
+
+  - platform: as5600
+    id: as5600_angle
+    name: "AS5600 angle"
+    update_interval: 100ms
+    filters:
+      - sliding_window_moving_average:
+          window_size: 5
+          send_every: 1
+  - platform: as5600
+    name: Position
+    raw_position:
+        name: Raw Position
+    gain:
+        name: Gain
+    magnitude:
+        name: Magnitude
+    status:
+        name: Status

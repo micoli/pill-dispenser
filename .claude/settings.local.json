@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rtk *)",
+      "Bash(npm install *)",
+      "Bash(/Users/omichaud/.bun/bin/bun install *)",
+      "Bash(/Users/omichaud/.bun/bin/bun run *)",
+      "Bash(/Users/omichaud/.bun/bin/bun *)",
+      "Bash(perl -pe 's/\\\\033\\\\[[0-9;]*[a-zA-Z]//g')",
+      "Bash(echo \"EXIT: $?\")",
+      "Bash(curl -s --max-time 3 http://192.168.2.22:8080/)",
+      "Bash(echo \"EXIT8080: $?\")",
+      "Bash(echo \"EXIT:$?\")",
+      "Bash(pip show *)",
+      "Bash(python3 -c \"import esphome; print\\(esphome.__file__\\)\")",
+      "Bash(curl -s --max-time 8 http://192.168.2.173/data/patients)",
+      "Bash(bun *)",
+      "Bash(~/.bun/bin/bun *)",
+      "Bash(grep -v)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./webapp/dist)",
+      "Read(./esphome/.esphome)",
+      "Read(./esphome/cache)",
+      "Read(./.idea)"
+    ]
+  }
+}

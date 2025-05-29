@@ -1,0 +1,1157 @@
+esphome:
+  name: "pill-dispenser"
+  friendly_name: "pill-dispenser"
+  includes:
+    - pillDispenser.h
+  on_boot:
+    - priority: 600
+      then:
+        - lambda: |-
+            pillDispenser::init();
+    - priority: -200
+      then:
+        - lambda: 'id(boot_start_time) = millis() / 1000;'
+        - lvgl.page.show: page_boot
+        - script.execute: boot_check
+esp32:
+  board: esp32-s3-devkitc-1
+  flash_size: 8MB
+  variant: esp32s3
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_ESPTOOLPY_FLASHFREQ_80M: y
+      CONFIG_ESPTOOLPY_FLASHMODE_QIO: y
+      CONFIG_FLASHMODE_QIO: y
+      CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240: y
+      CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ: '240'
+      CONFIG_SPIRAM_RODATA: y
+      CONFIG_LWIP_MAX_SOCKETS: '25'
+      CONFIG_HTTPD_MAX_REQ_HDR_LEN: '16384'
+    components:
+      - bblanchon/arduinojson>=7.4.2
+    advanced:
+      include_builtin_idf_components:
+        - littlefs
+        - spiffs
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+  baud_rate: 115200
+  logs:
+    cst328.touchscreen: WARN
+
+api:
+  encryption:
+    key: "iuDNvTWBxz+Hs/lEaVUwjBHOk4UbIeRPiH3qaC3L/AM="
+
+captive_portal:
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: "Europe/Paris"
+
+web_server:
+  port: 80
+  version: 3
+  sorting_groups:
+    - id: sorting_group_store
+      name: "Stores"
+      sorting_weight: 10
+ota:
+  - platform: esphome
+    password: "b92819e7ac4974a999f35557746a46bb"
+    on_begin:
+      then:
+        - logger.log: "ota on_begin"
+        - lvgl.resume:
+        - lvgl.page.show: page_wheel
+        - lvgl.widget.show: popup_ota
+        - lambda: |-
+            for (int i = 0; i < 10; i++) {
+              id(lvgl_comp).loop();
+            }
+        - lvgl.widget.redraw:
+        - lambda: |-
+            for (int i = 0; i < 10; i++) {
+              id(lvgl_comp).loop();
+            }
+    on_progress:
+      then:
+      - lambda: |-
+          lv_bar_set_value(id(bar_ota_percentage), (int)x, LV_ANIM_OFF);
+          char buf[32];
+          snprintf(buf, sizeof(buf), "%.1f%%", x);
+          lv_label_set_text(id(lbl_ota_percentage), buf);
+          lv_refr_now(NULL);
+          id(my_display).update();
+          id(lvgl_comp).loop();
+          id(lvgl_comp).loop();
+          id(lvgl_comp).loop();
+wifi:
+  networks:
+    - ssid: !secret wifi_ssid
+      password: !secret wifi_password
+
+  ap:
+    ssid: "Aa Fallback Hotspot"
+    password: "kKq6x8AB55wW"
+
+  on_connect:
+    then:
+      - lambda: |-
+          lv_label_set_text(id(lbl_boot_wifi), "✅ WiFi");
+          lv_obj_set_style_text_color(id(lbl_boot_wifi), lv_color_hex(0x00C89E), 0);
+      - script.execute: update_statusbar
+      - if:
+          condition:
+            lambda: 'return !id(boot_done);'
+          then:
+            - script.execute: complete_boot
+
+i2c:
+  - id: internal_i2c
+    sda: GPIO1
+    scl: GPIO3
+    scan: true
+  - id: external_i2c
+    sda: GPIO11
+    scl: GPIO10
+    scan: true
+
+text_sensor:
+  - platform: template
+    name: "I2C Devices"
+    id: i2c_result
+    update_interval: never
+  - platform: template
+    name: "Patients JSON"
+    id: ts_patients
+    update_interval: never
+    web_server:
+      sorting_group_id: sorting_group_store
+  - platform: template
+    name: "Medications JSON"
+    id: ts_medications
+    update_interval: never
+    web_server:
+      sorting_group_id: sorting_group_store
+  - platform: template
+    name: "Silos JSON"
+    id: ts_silos
+    update_interval: never
+    web_server:
+      sorting_group_id: sorting_group_store
+  - platform: template
+    name: "Prescriptions JSON"
+    id: ts_prescriptions
+    update_interval: never
+    web_server:
+      sorting_group_id: sorting_group_store
+
+globals:
+  - id: wheel_angle
+    type: int
+    restore_value: false
+    initial_value: '0'
+  - id: last_interaction_time
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: boot_done
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: boot_start_time
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+
+spi:
+  clk_pin: GPIO40
+  mosi_pin: GPIO45
+
+output:
+  - platform: ledc
+    pin: GPIO5
+    id: backlight_pwm
+    frequency: 2000Hz
+
+light:
+  - platform: monochromatic
+    output: backlight_pwm
+    name: "Display Backlight"
+    id: display_backlight
+    restore_mode: ALWAYS_ON
+    default_transition_length: 0s
+
+external_components:
+#  - source: github://BluetriX/esphome-CST328-Touch
+#    components: [ cst328 ]
+#    refresh: 1d
+  - source: 'components'
+
+as5600:
+  id: my_as5600
+  i2c_id: external_i2c
+  direction: counterclockwise
+
+display:
+  - platform: st7789v
+    id: my_display
+    model: Custom
+    cs_pin: GPIO42
+    dc_pin: GPIO41
+    reset_pin: GPIO39
+    width: 240
+    height: 320
+    offset_height: 0
+    offset_width: 0
+    rotation: 270
+    auto_clear_enabled: false
+    data_rate: 80MHz
+    update_interval: 32ms
+
+touchscreen:
+  - platform: cst328
+    id: my_touchscreen
+    i2c_id: internal_i2c
+    display: my_display
+    address: 0x1A
+    interrupt_pin: GPIO4
+    reset_pin: GPIO2
+    transform:
+      mirror_x: true
+      mirror_y: false
+      swap_xy: true
+    calibration:
+      x_min: 0
+      x_max: 320
+      y_min: 0
+      y_max: 240
+    on_update:
+      - lambda: |-
+          static int16_t last_x = -1, last_y = -1;
+          for (auto touch: touches) {
+            if (touch.state <= 2) {
+              id(update_interaction_time).execute();
+              /*
+              if (touch.x != last_x || touch.y != last_y) {
+                ESP_LOGI("touch", "t=%lu x=%d y=%d state=%d", millis(), touch.x, touch.y, touch.state);
+                last_x = touch.x; last_y = touch.y;
+              }
+              */
+            }
+          }
+
+button:
+  - platform: template
+    name: "Rotate CW"
+    id: btn_web_rotate_pos
+    on_press:
+      - script.execute:
+          id: rotate
+          angle: 15
+  - platform: template
+    name: "Rotate CCW"
+    id: btn_web_rotate_neg
+    on_press:
+      - script.execute:
+          id: rotate
+          angle: -15
+  - platform: template
+    name: "Scan I2C Bus"
+    on_press:
+      - lambda: |-
+          std::string result = "";
+          for (uint8_t addr = 1; addr < 127; addr++) {
+            auto err = id(external_i2c).write(addr, nullptr, 0, true);
+            if (err == i2c::ERROR_OK) {
+              char buf[8];
+              snprintf(buf, sizeof(buf), "0x%02X ", addr);
+              result += buf;
+            }
+          }
+          if (result.empty()) result = "none";
+          id(i2c_result).publish_state(result);
+
+sensor:
+  - platform: as5600
+    update_interval: 1s
+    name: Angle
+    unit_of_measurement: '°'
+    accuracy_decimals: 2
+    icon: mdi:rotate-right
+    filters:
+      - delta: 1
+      - lambda: 'return x * as5600::RAW_TO_DEGREES * id(my_as5600).get_range_scale();'
+
+  - platform: as5600
+    id: as5600_angle
+    name: "AS5600 angle"
+    update_interval: 300ms
+    filters:
+      - sliding_window_moving_average:
+          window_size: 5
+          send_every: 1
+  - platform: as5600
+    name: Position
+    raw_position:
+      name: Raw Position
+    gain:
+      name: Gain
+    magnitude:
+      name: Magnitude
+    status:
+      name: Status
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          // Boot sequence: timeout fallback (if WiFi not connected after 25s, assume AP is up)
+          if (!id(boot_done)) {
+            uint32_t now = millis() / 1000;
+            uint32_t elapsed = now - id(boot_start_time);
+            // If 25+ seconds have passed without WiFi, assume captive portal AP is active
+            if (elapsed > 25) {
+              lv_label_set_text(id(lbl_boot_wifi), "✅ Portail");
+              lv_obj_set_style_text_color(id(lbl_boot_wifi), lv_color_hex(0xF5B05B), 0);
+              id(complete_boot).execute();
+            }
+          }
+
+          if (pillDispenser::refresh_needed.load()) {
+            pillDispenser::refresh_needed.store(false);
+            id(refresh_display).execute();
+          }
+          auto raw = id(my_as5600).read_raw_position();
+          if (raw) {
+            float angle = (float)(*raw)
+            * as5600::RAW_TO_DEGREES
+            * id(my_as5600).get_range_scale();
+            char buf[10];
+            snprintf(buf, sizeof(buf), "%.1f°", angle);
+            lv_label_set_text(id(lbl_angle), buf);
+          }
+          // Check for idle timeout (30 seconds)
+          uint32_t now = millis() / 1000;
+          if (id(last_interaction_time) > 0 &&
+              now - id(last_interaction_time) > 30) {
+            id(last_interaction_time) = 0;
+            id(show_home_page).execute();
+          }
+  - interval: 60s
+    then:
+      - script.execute: update_time_label
+      - script.execute: update_home_page
+      - script.execute: update_statusbar
+
+script:
+  - id: refresh_display
+    then:
+      - lambda: |-
+          // Copie thread-safe des caches NVS
+          std::string patients_json, medications_json, silos_json, prescriptions_json;
+          if (xSemaphoreTake(pillDispenser::cache_mutex, pdMS_TO_TICKS(200)) == pdTRUE) {
+            patients_json      = pillDispenser::patients_json;
+            medications_json   = pillDispenser::medications_json;
+            silos_json         = pillDispenser::silos_json;
+            prescriptions_json = pillDispenser::prescriptions_json;
+            xSemaphoreGive(pillDispenser::cache_mutex);
+          }
+          id(ts_patients).publish_state(patients_json);
+          id(ts_medications).publish_state(medications_json);
+          id(ts_silos).publish_state(silos_json);
+          id(ts_prescriptions).publish_state(prescriptions_json);
+
+          lv_label_set_text(id(lbl_dispense_content),
+            pillDispenser::get_dispense_content(
+              patients_json, medications_json, silos_json, prescriptions_json).c_str());
+
+          id(update_silo_label).execute();
+
+  - id: update_silo_label
+    then:
+      - lambda: |-
+          lv_label_set_text(
+            id(lbl_silo_info),
+            pillDispenser::get_silo_label(id(wheel_angle)).c_str()
+          );
+
+  - id: rotate
+    parameters:
+      angle: int
+    then:
+      - lambda: |-
+            int new_angle = id(wheel_angle) - angle + 360;
+            while (new_angle >= 360) new_angle -= 360;
+            id(wheel_angle) = new_angle;
+            ESP_LOGI("rotate", "angle=%d, new_angle=%d", angle, new_angle);
+      - script.execute: update_silo_label
+      - script.execute: draw_wheel
+
+  - id: draw_wheel
+    then:
+      - lambda: |-
+          pillDispenser::draw_wheel(id(my_canvas), id(wheel_angle));
+
+  - id: show_home_page
+    then:
+      - lvgl.page.show: page_home
+      - script.execute: update_home_page
+
+  - id: start_screen
+    then:
+      #- switch.turn_off: switch_antiburn
+      - light.turn_on:
+          id: display_backlight
+          brightness: "100%"
+      - lambda: "id(display_backlight).loop();"
+      - lvgl.resume:
+      - lvgl.widget.redraw:
+      - lambda: "id(lvgl_comp).loop();"
+  - id: update_time_label
+    then:
+      - lambda: |-
+          auto now = id(sntp_time).now();
+          if (!now.is_valid()) {
+            return;
+          }
+          char buf[6];
+          snprintf(buf, sizeof(buf), "%02d:%02d", now.hour, now.minute);
+          lv_label_set_text(id(lbl_dispense_time), buf);
+
+  - id: update_home_page
+    then:
+      - lambda: |-
+          auto now = id(sntp_time).now();
+          if (!now.is_valid()) {
+            return;
+          }
+          // Update date and time on home page
+          char datetime_buf[32];
+          snprintf(datetime_buf, sizeof(datetime_buf), "%04d-%02d-%02d %02d:%02d",
+                   now.year, now.month, now.day_of_month, now.hour, now.minute);
+          lv_label_set_text(id(lbl_home_datetime), datetime_buf);
+
+          // Calculate next distribution time (placeholder: show "-- --" for now)
+          lv_label_set_text(id(lbl_home_next_dist), "-- --");
+
+  - id: update_interaction_time
+    then:
+      - lambda: |-
+          id(last_interaction_time) = millis() / 1000;
+
+  - id: boot_check
+    then:
+      - lambda: |-
+          // Test AS5600
+          auto raw_position = id(my_as5600).read_raw_position();
+          if (raw_position) {
+            lv_label_set_text(id(lbl_boot_as5600), "✅");
+            lv_obj_set_style_text_color(id(lbl_boot_as5600), lv_color_hex(0x00C89E), 0);
+          } else {
+            lv_label_set_text(id(lbl_boot_as5600), "❌");
+            lv_obj_set_style_text_color(id(lbl_boot_as5600), lv_color_hex(0x8f4657), 0);
+          }
+          // Test CST328 via I2C probe
+          auto err = id(internal_i2c).write(0x1A, nullptr, 0, true);
+          if (err == esphome::i2c::ERROR_OK) {
+            lv_label_set_text(id(lbl_boot_touch), "✅");
+            lv_obj_set_style_text_color(id(lbl_boot_touch), lv_color_hex(0x00C89E), 0);
+          } else {
+            lv_label_set_text(id(lbl_boot_touch), "❌");
+            lv_obj_set_style_text_color(id(lbl_boot_touch), lv_color_hex(0x8f4657), 0);
+          }
+
+  - id: complete_boot
+    then:
+      - lambda: 'id(boot_done) = true;'
+      - script.execute: show_home_page
+      - script.execute: update_home_page
+      - script.execute: update_statusbar
+
+  - id: update_statusbar
+    then:
+      - lambda: |-
+          // Determine status colors and texts
+          bool wifi_connected = esphome::wifi::global_wifi_component->is_connected();
+          const char* wifi_text = wifi_connected ? "✅" : "⚠️";
+          lv_color_t wifi_color = wifi_connected ? lv_color_hex(0x00C89E) : lv_color_hex(0xF5B05B);
+
+          auto raw = id(my_as5600).read_raw_position();
+          const char* as_text = raw ? "✅" : "❌";
+          lv_color_t as_color = raw ? lv_color_hex(0x00C89E) : lv_color_hex(0x8f4657);
+
+          auto err = id(internal_i2c).write(0x1A, nullptr, 0, true);
+          const char* touch_text = (err == esphome::i2c::ERROR_OK) ? "✅" : "❌";
+          lv_color_t touch_color = (err == esphome::i2c::ERROR_OK) ? lv_color_hex(0x00C89E) : lv_color_hex(0x8f4657);
+
+          // Update all status labels across all pages
+          // Page Home
+          if (id(lbl_status_wifi)) {
+            lv_label_set_text(id(lbl_status_wifi), wifi_text);
+            lv_obj_set_style_text_color(id(lbl_status_wifi), wifi_color, 0);
+          }
+          if (id(lbl_status_as5600)) {
+            lv_label_set_text(id(lbl_status_as5600), as_text);
+            lv_obj_set_style_text_color(id(lbl_status_as5600), as_color, 0);
+          }
+          if (id(lbl_status_touch)) {
+            lv_label_set_text(id(lbl_status_touch), touch_text);
+            lv_obj_set_style_text_color(id(lbl_status_touch), touch_color, 0);
+          }
+
+          // Page Wheel
+          if (id(lbl_status_wifi_wheel)) {
+            lv_label_set_text(id(lbl_status_wifi_wheel), wifi_text);
+            lv_obj_set_style_text_color(id(lbl_status_wifi_wheel), wifi_color, 0);
+          }
+          if (id(lbl_status_as5600_wheel)) {
+            lv_label_set_text(id(lbl_status_as5600_wheel), as_text);
+            lv_obj_set_style_text_color(id(lbl_status_as5600_wheel), as_color, 0);
+          }
+          if (id(lbl_status_touch_wheel)) {
+            lv_label_set_text(id(lbl_status_touch_wheel), touch_text);
+            lv_obj_set_style_text_color(id(lbl_status_touch_wheel), touch_color, 0);
+          }
+
+          // Page Dispense
+          if (id(lbl_status_wifi_dispense)) {
+            lv_label_set_text(id(lbl_status_wifi_dispense), wifi_text);
+            lv_obj_set_style_text_color(id(lbl_status_wifi_dispense), wifi_color, 0);
+          }
+          if (id(lbl_status_as5600_dispense)) {
+            lv_label_set_text(id(lbl_status_as5600_dispense), as_text);
+            lv_obj_set_style_text_color(id(lbl_status_as5600_dispense), as_color, 0);
+          }
+          if (id(lbl_status_touch_dispense)) {
+            lv_label_set_text(id(lbl_status_touch_dispense), touch_text);
+            lv_obj_set_style_text_color(id(lbl_status_touch_dispense), touch_color, 0);
+          }
+
+color:
+  - id: color_black
+    hex: "000000"
+  - id: color_blue
+    hex: "447C8B"
+  - id: color_normal
+    hex: "FFFFFF"
+  - id: color_normal_light
+    hex: "121212"
+  - id: color_red
+    hex: "8f4657"
+  - id: color_green
+    hex: "00C89E"
+  - id: color_orange
+    hex: "F5B05B"
+
+lvgl:
+  id: lvgl_comp
+  displays: my_display
+  touchscreens: my_touchscreen
+  buffer_size: 25%
+  style_definitions:
+    - id: stl_popup
+      x: 15
+      y: 15
+      width: 290
+      height: 210
+      pad_all: 0
+      scrollbar_mode: "OFF"
+      radius: 2
+      bg_opa: COVER
+      bg_color: color_black
+      border_color: 0x343434
+      border_opa: 98%
+  on_idle:
+    - timeout: 100ms
+      then:
+        - script.execute: draw_wheel
+        - script.execute: update_silo_label
+
+  top_layer:
+    widgets:
+      - obj:
+          id: popup_ota
+          styles: stl_popup
+          hidden: true
+          clickable: false
+          bg_opa: cover
+          bg_color: 0x000000
+          border_color: 0x232323
+          widgets:
+            - label:
+                width: "100%"
+                align: TOP_MID
+                text_font: montserrat_24
+                text_align: CENTER
+                text_color: 0xABABAB
+                text: "OTA in progress"
+            - label:
+                id: lbl_ota_percentage
+                width: "100%"
+                align: center
+                text_font: montserrat_36
+                text_align: CENTER
+                text_color: 0xABABAB
+                text: "0 %"
+            - bar:
+                id: bar_ota_percentage
+                width: "100%"
+                align: BOTTOM_MID
+                text_color: 0xABABAB
+                height: 20
+                max_value: 100
+                min_value: 0
+                value: 0
+
+  pages:
+    # ── Boot Page ──────────────────────────────────────────────────────────
+    - id: page_boot
+      skip: false
+      bg_opa: TRANSP
+      scrollbar_mode: "OFF"
+      pad_all: 0
+      pad_top: 0
+      widgets:
+      - obj:
+          id: boot_root_obj
+          width: 320
+          height: 240
+          bg_color: 0x203040
+          pad_all: 0
+          border_width: 0
+          radius: 0
+          widgets:
+          - label:
+              text: "Pill Dispenser"
+              align: TOP_MID
+              x: 0
+              y: 20
+              width: 320
+              height: 40
+              text_align: CENTER
+              text_color: 0x00C89E
+              text_font: montserrat_24
+
+          # WiFi row
+          - label:
+              text: "WiFi"
+              x: 20
+              y: 90
+              width: 60
+              height: 30
+              text_color: 0x888888
+              text_font: montserrat_14
+          - label:
+              id: lbl_boot_wifi
+              x: 100
+              y: 90
+              width: 200
+              height: 30
+              text: "⏳"
+              text_color: 0x888888
+              text_font: montserrat_14
+
+          - label:
+              text: "AS5600"
+              x: 20
+              y: 120
+              width: 60
+              height: 30
+              text_color: 0x888888
+              text_font: montserrat_14
+          - label:
+              id: lbl_boot_as5600
+              x: 100
+              y: 120
+              width: 200
+              height: 30
+              text: "⏳"
+              text_color: 0x888888
+              text_font: montserrat_14
+
+          # Touch row
+          - label:
+              text: "Tactile"
+              x: 20
+              y: 150
+              width: 60
+              height: 30
+              text_color: 0x888888
+              text_font: montserrat_14
+          - label:
+              id: lbl_boot_touch
+              x: 100
+              y: 150
+              width: 200
+              height: 30
+              text: "⏳"
+              text_color: 0x888888
+              text_font: montserrat_14
+
+          # Status message at bottom
+          - label:
+              text: "Démarrage..."
+              align: BOTTOM_MID
+              x: 0
+              y: -20
+              width: 320
+              height: 30
+              text_align: CENTER
+              text_color: 0x888888
+              text_font: montserrat_14
+
+    # ── Home Page ──────────────────────────────────────────────────────────
+    - id: page_home
+      skip: false
+      bg_opa: TRANSP
+      scrollbar_mode: "OFF"
+      pad_all: 0
+      pad_top: 0
+      widgets:
+      # Status bar
+      - obj:
+          width: 320
+          height: 35
+          y: 0
+          bg_color: 0x1a2a3a
+          border_width: 0
+          border_color: 0x444444
+          border_opa: 50%
+          pad_all: 4
+          clickable: false
+          widgets:
+          - label:
+              text: "WiFi"
+              x: 5
+              y: 0
+              width: 40
+              height: 27
+              text_font: montserrat_12
+              text_color: 0x888888
+          - label:
+              id: lbl_status_wifi
+              x: 50
+              y: 0
+              width: 25
+              height: 27
+              text: "✅"
+              text_align: CENTER
+              align: CENTER
+              text_font: montserrat_12
+          - label:
+              text: "AS"
+              x: 90
+              y: 0
+              width: 30
+              height: 27
+              text_font: montserrat_12
+              text_color: 0x888888
+          - label:
+              id: lbl_status_as5600
+              x: 125
+              y: 0
+              width: 25
+              height: 27
+              text: "✅"
+              text_align: CENTER
+              align: CENTER
+              text_font: montserrat_12
+          - label:
+              text: "Touch"
+              x: 165
+              y: 0
+              width: 50
+              height: 27
+              text_font: montserrat_12
+              text_color: 0x888888
+          - label:
+              id: lbl_status_touch
+              x: 220
+              y: 0
+              width: 25
+              height: 27
+              text: "✅"
+              text_align: CENTER
+              align: CENTER
+              text_font: montserrat_12
+
+      - obj:
+          id: home_root_obj
+          width: 320
+          height: 205
+          y: 35
+          bg_color: 0x203040
+          pad_all: 0
+          border_width: 0
+          radius: 0
+          on_click:
+            then:
+              - lvgl.page.show: page_wheel
+          widgets:
+          - label:
+              id: lbl_home_datetime
+              align: CENTER
+              x: 0
+              y: -40
+              width: 320
+              height: 50
+              text: "----/--/-- --:--"
+              text_align: CENTER
+              text_color: 0x00C89E
+              text_font: montserrat_28
+          - label:
+              text: "Prochaine distribution:"
+              align: CENTER
+              x: 0
+              y: 10
+              width: 320
+              height: 20
+              text_align: CENTER
+              text_color: 0x888888
+              text_font: montserrat_14
+          - label:
+              id: lbl_home_next_dist
+              align: CENTER
+              x: 0
+              y: 35
+              width: 320
+              height: 40
+              text: "-- --"
+              text_align: CENTER
+              text_color: 0x00C89E
+              text_font: montserrat_24
+
+    - id: page_wheel
+      skip: false
+      bg_opa: TRANSP
+      scrollbar_mode: "OFF"
+      pad_all: 0
+      pad_top: 0
+      widgets:
+      # Status bar
+      - obj:
+          width: 320
+          height: 35
+          y: 0
+          bg_color: 0x1a2a3a
+          border_width: 0
+          border_color: 0x444444
+          border_opa: 50%
+          pad_all: 4
+          clickable: false
+          widgets:
+          - label:
+              text: "WiFi"
+              x: 5
+              y: 0
+              width: 40
+              height: 27
+              text_font: montserrat_12
+              text_color: 0x888888
+          - label:
+              id: lbl_status_wifi_wheel
+              x: 50
+              y: 0
+              width: 25
+              height: 27
+              text: "✅"
+              text_align: CENTER
+              align: CENTER
+              text_font: montserrat_12
+          - label:
+              text: "AS"
+              x: 90
+              y: 0
+              width: 30
+              height: 27
+              text_font: montserrat_12
+              text_color: 0x888888
+          - label:
+              id: lbl_status_as5600_wheel
+              x: 125
+              y: 0
+              width: 25
+              height: 27
+              text: "✅"
+              text_align: CENTER
+              align: CENTER
+              text_font: montserrat_12
+          - label:
+              text: "Touch"
+              x: 165
+              y: 0
+              width: 50
+              height: 27
+              text_font: montserrat_12
+              text_color: 0x888888
+          - label:
+              id: lbl_status_touch_wheel
+              x: 220
+              y: 0
+              width: 25
+              height: 27
+              text: "✅"
+              text_align: CENTER
+              align: CENTER
+              text_font: montserrat_12
+
+      - obj:
+          id: root_obj
+          width: 320
+          height: 205
+          y: 35
+          bg_color: 0x203040
+          pad_all: 0
+          border_width: 0
+          radius: 0
+          widgets:
+          - label:
+              id: lbl_silo_info
+              x: 52
+              y: 6
+              width: 216
+              height: 24
+              text: "Silo 0 - Vide"
+              text_color: 0x00C89E
+              text_align: CENTER
+              text_font: montserrat_16
+          - obj:
+              id: wheel_container
+              align: CENTER
+              x: 0
+              y: 0
+              width: 200
+              height: 200
+              bg_opa: TRANSP
+              border_width: 0
+              scrollbar_mode: "OFF"
+              scroll_dir: NONE
+              widgets:
+              - canvas:
+                  id: my_canvas
+                  x: 0
+                  y: 40
+                  width: 200
+                  height: 120
+                  on_ready:
+                    - lambda: |-
+                        lv_obj_t *cv = id(my_canvas);
+                        static lv_color_t buf[200 * 120];
+                        lv_canvas_set_buffer(cv, buf, 200, 120, LV_IMG_CF_TRUE_COLOR);
+                    - script.execute: draw_wheel
+
+          - button:
+              id: btn_left
+              x: 4
+              y: 90
+              width: 44
+              height: 60
+              bg_color: 0x222266
+              border_color: 0x4444aa
+              border_width: 1
+              on_click:
+                then:
+                  - logger.log: "rotate left"
+                  - script.execute:
+                      id: rotate
+                      angle: -15
+              widgets:
+                - label:
+                    text: "<"
+                    align: CENTER
+                    text_color: 0xaaaaff
+
+          - button:
+              id: btn_right
+              x: 272
+              y: 90
+              width: 44
+              height: 60
+              bg_color: 0x222266
+              border_color: 0x4444aa
+              border_width: 1
+              on_click:
+                then:
+                  - logger.log: "rotate right"
+                  - script.execute:
+                      id: rotate
+                      angle: 15
+              widgets:
+                - label:
+                    text: ">"
+                    align: CENTER
+                    text_color: 0xaaaaff
+
+          # Angle actuel
+          - label:
+              id: lbl_angle
+              align: BOTTOM_MID
+              y: -20
+              text: "0°"
+              text_color: 0x888888
+
+          - button:
+              id: btn_to_dispense
+              x: 272
+              y: 4
+              width: 44
+              height: 40
+              bg_color: 0x1a3a2a
+              border_color: 0x00C89E
+              border_width: 1
+              on_click:
+                then:
+                  - lvgl.page.show: page_dispense
+              widgets:
+                - label:
+                    text: "Dist"
+                    align: CENTER
+                    text_color: 0x00C89E
+                    text_font: montserrat_12
+
+    # ── Page 2 : Distribution – qui reçoit quoi ──────────────
+    - id: page_dispense
+      skip: false
+      bg_opa: TRANSP
+      scrollbar_mode: "OFF"
+      pad_all: 0
+      pad_top: 0
+      widgets:
+      # Status bar
+      - obj:
+          width: 320
+          height: 35
+          y: 0
+          bg_color: 0x1a2a3a
+          border_width: 0
+          border_color: 0x444444
+          border_opa: 50%
+          pad_all: 4
+          clickable: false
+          widgets:
+          - label:
+              text: "WiFi"
+              x: 5
+              y: 0
+              width: 40
+              height: 27
+              text_font: montserrat_12
+              text_color: 0x888888
+          - label:
+              id: lbl_status_wifi_dispense
+              x: 50
+              y: 0
+              width: 25
+              height: 27
+              text: "✅"
+              text_align: CENTER
+              align: CENTER
+              text_font: montserrat_12
+          - label:
+              text: "AS"
+              x: 90
+              y: 0
+              width: 30
+              height: 27
+              text_font: montserrat_12
+              text_color: 0x888888
+              text_align: LEFT
+          - label:
+              id: lbl_status_as5600_dispense
+              x: 125
+              y: 0
+              width: 25
+              height: 27
+              text: "✅"
+              text_align: CENTER
+              align: CENTER
+              text_font: montserrat_12
+          - label:
+              text: "Touch"
+              x: 165
+              y: 0
+              width: 50
+              height: 27
+              text_font: montserrat_12
+              text_color: 0x888888
+              text_align: LEFT
+          - label:
+              id: lbl_status_touch_dispense
+              x: 220
+              y: 0
+              width: 25
+              height: 27
+              text: "✅"
+              text_align: CENTER
+              align: CENTER
+              text_font: montserrat_12
+
+      - obj:
+          width: 320
+          height: 205
+          y: 35
+          bg_color: 0x203040
+          pad_all: 0
+          border_width: 0
+          radius: 0
+          widgets:
+          - label:
+              x: 4
+              y: 6
+              width: 200
+              text: "Distribution"
+              text_color: 0x00C89E
+              text_font: montserrat_16
+
+          - label:
+              id: lbl_dispense_time
+              align: TOP_RIGHT
+              x: -4
+              y: 6
+              text: "--:--"
+              text_color: 0x888888
+              text_font: montserrat_16
+
+          - obj:
+              x: 0
+              y: 28
+              width: 320
+              height: 176
+              bg_opa: TRANSP
+              border_width: 0
+              pad_all: 4
+              scrollbar_mode: AUTO
+              widgets:
+              - label:
+                  id: lbl_dispense_content
+                  width: 308
+                  text: "Aucune prescription"
+                  text_color: 0xDDDDDD
+                  text_font: montserrat_14
+                  long_mode: WRAP
+
+          - button:
+              x: 272
+              y: 206
+              width: 44
+              height: 40
+              bg_color: 0x1a2a3a
+              border_color: 0x447C8B
+              border_width: 1
+              on_click:
+                then:
+                  - lvgl.page.show: page_wheel
+              widgets:
+                - label:
+                    text: "Roue"
+                    align: CENTER
+                    text_color: 0x447C8B
+                    text_font: montserrat_12

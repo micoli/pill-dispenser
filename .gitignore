@@ -1,0 +1,9 @@
+# Gitignore settings for ESPHome
+# This is an example and may include too much for your use-case.
+# You can modify this file to suit your needs.
+/cache/
+/esphome/.esphome/
+/esphome/secrets.yaml
+/esphome/cache
+/webapp/dist
+/webapp/node_modules
