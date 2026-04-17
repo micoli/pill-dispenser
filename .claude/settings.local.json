@@ -16,7 +16,8 @@
       "Bash(curl -s --max-time 8 http://192.168.2.173/data/patients)",
       "Bash(bun *)",
       "Bash(~/.bun/bin/bun *)",
-      "Bash(grep -v)"
+      "Bash(grep -v)",
+      "Bash(python3 -m yaml)"
     ],
     "deny": [
       "Read(./.env)",
