@@ -170,6 +170,12 @@ globals:
     type: uint32_t
     restore_value: false
     initial_value: '0'
+  - id: target_silo_angle
+    type: float
+    initial_value: '-1'
+  - id: silo_seeking
+    type: bool
+    initial_value: 'false'
 
 spi:
   clk_pin: GPIO40
@@ -534,6 +540,83 @@ script:
             lv_label_set_text(id(lbl_status_touch_dispense), touch_text);
             lv_obj_set_style_text_color(id(lbl_status_touch_dispense), touch_color, 0);
           }
+  - id: go_to_silo
+    parameters:
+      silo_index: int
+    mode: restart
+    then:
+      - lambda: |-
+          float target = (float)(((2 - silo_index % 8) % 8 + 8) % 8) * 45.0f;
+          id(target_silo_angle) = target;
+          id(silo_seeking) = true;
+          ESP_LOGI("go_to_silo", "Seeking silo %d at target angle %.1f°", silo_index, target);
+      - script.execute: silo_feedback_loop
+
+  - id: silo_feedback_loop
+    mode: restart
+    then:
+      - while:
+          condition:
+            lambda: return id(silo_seeking);
+          then:
+            - lambda: |-
+                auto raw = id(my_as5600).read_raw_position();
+                if (!raw.has_value()) {
+                  id(silo_seeking) = false;
+                  ESP_LOGE("silo_feedback_loop", "AS5600 read failed");
+                  return;
+                }
+                float current_angle = raw.value() * as5600::RAW_TO_DEGREES
+                                      * id(my_as5600).get_range_scale();
+                float diff = id(target_silo_angle) - current_angle;
+                // Shortest path (-180..180)
+                while (diff >  180.0f) diff -= 360.0f;
+                while (diff < -180.0f) diff += 360.0f;
+
+                ESP_LOGD("silo_feedback_loop", "current=%.1f target=%.1f diff=%.1f", current_angle, id(target_silo_angle), diff);
+
+                if (fabs(diff) <= 3.0f) {
+                  id(silo_seeking) = false;
+                  id(my_stepper)->set_target(id(my_stepper)->current_position);
+                  ESP_LOGI("silo_feedback_loop", "Silo reached at angle %.1f°", current_angle);
+                  return;
+                }
+
+                const float STEPS_PER_DEGREE = 4096.0f / 360.0f;
+                int steps = (int)(diff * STEPS_PER_DEGREE);
+                id(my_stepper)->set_target(id(my_stepper)->current_position + steps);
+                ESP_LOGD("silo_feedback_loop", "Moving %d steps (%.1f degrees)", steps, diff);
+            - delay: 150ms
+
+pcf8574:
+  - id: pcf_hub
+    address: 0x20
+    i2c_id: external_i2c
+    pcf8575: false
+
+stepper:
+  - platform: uln2003
+    id: my_stepper
+    pin_a:
+      pcf8574: pcf_hub
+      number: 0
+      mode: OUTPUT
+    pin_b:
+      pcf8574: pcf_hub
+      number: 1
+      mode: OUTPUT
+    pin_c:
+      pcf8574: pcf_hub
+      number: 2
+      mode: OUTPUT
+    pin_d:
+      pcf8574: pcf_hub
+      number: 3
+      mode: OUTPUT
+    max_speed: 250
+    acceleration: 100
+    deceleration: 100
+    sleep_when_done: true
 
 color:
   - id: color_black
