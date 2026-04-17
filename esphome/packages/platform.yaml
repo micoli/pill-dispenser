@@ -1,0 +1,23 @@
+logger:
+  baud_rate: 115200
+  logs:
+    cst328.touchscreen: WARN
+
+api:
+  encryption:
+    key: "iuDNvTWBxz+Hs/lEaVUwjBHOk4UbIeRPiH3qaC3L/AM="
+
+captive_portal:
+
+time:
+  - platform: sntp
+    id: sntp_time
+    timezone: "Europe/Paris"
+
+web_server:
+  port: 80
+  version: 3
+  sorting_groups:
+    - id: sorting_group_store
+      name: "Stores"
+      sorting_weight: 10

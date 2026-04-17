@@ -1,0 +1,67 @@
+lvgl:
+  id: lvgl_comp
+  displays: my_display
+  touchscreens: my_touchscreen
+  buffer_size: 25%
+  style_definitions:
+    - id: stl_popup
+      x: 15
+      y: 15
+      width: 290
+      height: 210
+      pad_all: 0
+      scrollbar_mode: "OFF"
+      radius: 2
+      bg_opa: COVER
+      bg_color: color_black
+      border_color: 0x343434
+      border_opa: 98%
+  on_idle:
+    - timeout: 100ms
+      then:
+        - script.execute: draw_wheel
+        - script.execute: update_silo_label
+
+  top_layer:
+    widgets:
+      - obj:
+          id: popup_ota
+          styles: stl_popup
+          hidden: true
+          clickable: false
+          bg_opa: cover
+          bg_color: 0x000000
+          border_color: 0x232323
+          widgets:
+            - label:
+                width: "100%"
+                align: TOP_MID
+                text_font: montserrat_24
+                text_align: CENTER
+                text_color: 0xABABAB
+                text: "OTA in progress"
+            - label:
+                id: lbl_ota_percentage
+                width: "100%"
+                align: center
+                text_font: montserrat_36
+                text_align: CENTER
+                text_color: 0xABABAB
+                text: "0 %"
+            - bar:
+                id: bar_ota_percentage
+                width: "100%"
+                align: BOTTOM_MID
+                text_color: 0xABABAB
+                height: 20
+                max_value: 100
+                min_value: 0
+                value: 0
+
+
+  pages:
+    - !include page_boot.yaml
+    - !include page_home.yaml
+    - !include page_wheel.yaml
+    - !include page_dispense.yaml
+    - !include page_mechanism.yaml

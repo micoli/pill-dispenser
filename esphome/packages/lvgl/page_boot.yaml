@@ -1,0 +1,96 @@
+id: page_boot
+skip: false
+bg_opa: TRANSP
+scrollbar_mode: "OFF"
+pad_all: 0
+pad_top: 0
+widgets:
+- obj:
+    id: boot_root_obj
+    width: 320
+    height: 240
+    bg_color: 0x203040
+    pad_all: 0
+    border_width: 0
+    radius: 0
+    widgets:
+    - label:
+        text: "Pill Dispenser"
+        align: TOP_MID
+        x: 0
+        y: 20
+        width: 320
+        height: 40
+        text_align: CENTER
+        text_color: 0x00C89E
+        text_font: montserrat_24
+
+    # WiFi row
+    - label:
+        text: "WiFi"
+        x: 20
+        y: 90
+        width: 60
+        height: 30
+        text_color: 0x888888
+        text_font: montserrat_14
+    - label:
+        id: lbl_boot_wifi
+        x: 100
+        y: 90
+        width: 200
+        height: 30
+        text: "⏳"
+        text_color: 0x888888
+        text_font: montserrat_14
+
+    - label:
+        text: "AS5600"
+        x: 20
+        y: 120
+        width: 60
+        height: 30
+        text_color: 0x888888
+        text_font: montserrat_14
+    - label:
+        id: lbl_boot_as5600
+        x: 100
+        y: 120
+        width: 200
+        height: 30
+        text: "⏳"
+        text_color: 0x888888
+        text_font: montserrat_14
+
+    # Touch row
+    - label:
+        text: "Tactile"
+        x: 20
+        y: 150
+        width: 60
+        height: 30
+        text_color: 0x888888
+        text_font: montserrat_14
+    - label:
+        id: lbl_boot_touch
+        x: 100
+        y: 150
+        width: 200
+        height: 30
+        text: "⏳"
+        text_color: 0x888888
+        text_font: montserrat_14
+
+    # Status message at bottom
+    - label:
+        text: "Démarrage..."
+        align: BOTTOM_MID
+        x: 0
+        y: -20
+        width: 320
+        height: 30
+        text_align: CENTER
+        text_color: 0x888888
+        text_font: montserrat_14
+
+    # ── Home Page ──────────────────────────────────────────────────────────

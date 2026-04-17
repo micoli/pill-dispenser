@@ -1,0 +1,119 @@
+id: page_home
+skip: false
+bg_opa: TRANSP
+scrollbar_mode: "OFF"
+pad_all: 0
+pad_top: 0
+widgets:
+# Status bar
+- obj:
+    width: 320
+    height: 35
+    y: 0
+    bg_color: 0x1a2a3a
+    border_width: 0
+    border_color: 0x444444
+    border_opa: 50%
+    pad_all: 4
+    clickable: false
+    widgets:
+    - label:
+        text: "WiFi"
+        x: 5
+        y: 0
+        width: 40
+        height: 27
+        text_font: montserrat_12
+        text_color: 0x888888
+    - label:
+        id: lbl_status_wifi
+        x: 50
+        y: 0
+        width: 25
+        height: 27
+        text: "✅"
+        text_align: CENTER
+        align: CENTER
+        text_font: montserrat_12
+    - label:
+        text: "AS"
+        x: 90
+        y: 0
+        width: 30
+        height: 27
+        text_font: montserrat_12
+        text_color: 0x888888
+    - label:
+        id: lbl_status_as5600
+        x: 125
+        y: 0
+        width: 25
+        height: 27
+        text: "✅"
+        text_align: CENTER
+        align: CENTER
+        text_font: montserrat_12
+    - label:
+        text: "Touch"
+        x: 165
+        y: 0
+        width: 50
+        height: 27
+        text_font: montserrat_12
+        text_color: 0x888888
+    - label:
+        id: lbl_status_touch
+        x: 220
+        y: 0
+        width: 25
+        height: 27
+        text: "✅"
+        text_align: CENTER
+        align: CENTER
+        text_font: montserrat_12
+
+- obj:
+    id: home_root_obj
+    width: 320
+    height: 205
+    y: 35
+    bg_color: 0x203040
+    pad_all: 0
+    border_width: 0
+    radius: 0
+    on_click:
+      then:
+        - lvgl.page.show: page_wheel
+    widgets:
+    - label:
+        id: lbl_home_datetime
+        align: CENTER
+        x: 0
+        y: -40
+        width: 320
+        height: 50
+        text: "----/--/-- --:--"
+        text_align: CENTER
+        text_color: 0x00C89E
+        text_font: montserrat_28
+    - label:
+        text: "Prochaine distribution:"
+        align: CENTER
+        x: 0
+        y: 10
+        width: 320
+        height: 20
+        text_align: CENTER
+        text_color: 0x888888
+        text_font: montserrat_14
+    - label:
+        id: lbl_home_next_dist
+        align: CENTER
+        x: 0
+        y: 35
+        width: 320
+        height: 40
+        text: "-- --"
+        text_align: CENTER
+        text_color: 0x00C89E
+        text_font: montserrat_24

@@ -11,7 +11,8 @@
 #include "esphome/components/web_server_idf/web_server_idf.h"
 #include "esphome/components/web_server_base/web_server_base.h"
 
-namespace pillDispenser {
+namespace pillDispenser
+{
 
 static const char* TAG = "pill_data";
 static const char* NVS_NS = "pill";
@@ -36,7 +37,8 @@ SemaphoreHandle_t cache_mutex = nullptr;
 
 // ── NVS helpers ─────────────────────────────────────────────────────────────
 
-static std::string nvs_read(const char* key, const char* def_val) {
+static std::string nvs_read(const char* key, const char* def_val)
+{
     nvs_handle_t h;
     if (nvs_open(NVS_NS, NVS_READONLY, &h) != ESP_OK) return def_val;
     size_t sz = 0;
@@ -51,7 +53,8 @@ static std::string nvs_read(const char* key, const char* def_val) {
     return result;
 }
 
-static void nvs_save(const char* key, const std::string& val) {
+static void nvs_save(const char* key, const std::string& val)
+{
     nvs_handle_t h;
     if (nvs_open(NVS_NS, NVS_READWRITE, &h) != ESP_OK) return;
     nvs_set_str(h, key, val.c_str());
@@ -63,9 +66,11 @@ static void nvs_save(const char* key, const std::string& val) {
 // Handles GET/POST/OPTIONS on /data/{patients,medications,silos,prescriptions}
 // Registered on ESPHome's existing web server (port 80) — no second httpd.
 
-class PillDataHandler : public esphome::web_server_idf::AsyncWebHandler {
+class PillDataHandler : public esphome::web_server_idf::AsyncWebHandler
+{
 public:
-    bool canHandle(AsyncWebServerRequest* req) const override {
+    bool canHandle(AsyncWebServerRequest* req) const override
+    {
         // Use deprecated url() — simpler than url_to() span dance, same result
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
@@ -75,11 +80,13 @@ public:
                u == "/data/silos"         || u == "/data/prescriptions";
     }
 
-    bool isRequestHandlerTrivial() const override {
+    bool isRequestHandlerTrivial() const override
+    {
         return false;
     }
 
-    void handleRequest(AsyncWebServerRequest* req) override {
+    void handleRequest(AsyncWebServerRequest* req) override
+    {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
         const std::string url = req->url();
@@ -123,7 +130,8 @@ public:
             }
             req->send(200, "application/json", copy.c_str());
 
-        } else if (method == HTTP_POST) {
+        }
+        else if (method == HTTP_POST) {
             std::string body;
             size_t len = req->contentLength();
             if (len > 0) {
@@ -147,7 +155,8 @@ public:
 
 // ── get_silo_label ───────────────────────────────────────────────────────────
 
-std::string get_silo_label(int wheel_angle_deg) {
+std::string get_silo_label(int wheel_angle_deg)
+{
     std::string s_json, m_json;
     if (xSemaphoreTake(cache_mutex, pdMS_TO_TICKS(200)) == pdTRUE) {
         s_json = silos_json;
@@ -183,9 +192,10 @@ std::string get_silo_label(int wheel_angle_deg) {
 // ── get_dispense_content ──────────────────────────────────────────────────────
 
 std::string get_dispense_content(const std::string& patients_json,
-                                   const std::string& medications_json,
-                                   const std::string& silos_json,
-                                   const std::string& prescriptions_json) {
+                                 const std::string& medications_json,
+                                 const std::string& silos_json,
+                                 const std::string& prescriptions_json)
+{
     JsonDocument p_doc, m_doc, s_doc, pr_doc;
     deserializeJson(p_doc, patients_json.c_str());
     deserializeJson(m_doc, medications_json.c_str());
@@ -228,7 +238,8 @@ std::string get_dispense_content(const std::string& patients_json,
 
 // ── draw_wheel ───────────────────────────────────────────────────────────────
 
-void draw_wheel(lv_obj_t *cv, int wheel_angle_deg) {
+void draw_wheel(lv_obj_t *cv, int wheel_angle_deg)
+{
     const int W = 200, H = 120;
     const int cx = W / 2, cy = H / 2;
     const int rx = 80, ry = 25;
@@ -293,7 +304,8 @@ void draw_wheel(lv_obj_t *cv, int wheel_angle_deg) {
             ld.color = lv_color_make((uint8_t)(br / 5), (uint8_t)(br / 2), br);
             lv_point_t pts[2] = {{(lv_coord_t)px, (lv_coord_t)py}, {(lv_coord_t)nx, (lv_coord_t)ny}};
             lv_canvas_draw_line(cv, pts, 2, &ld);
-            px = nx; py = ny;
+            px = nx;
+            py = ny;
         }
     }
 
@@ -323,7 +335,8 @@ void draw_wheel(lv_obj_t *cv, int wheel_angle_deg) {
                 rd.border_color = lv_color_hex(0xFFFF00);
                 rd.border_width = 2;
                 rd.border_opa = LV_OPA_COVER;
-            } else {
+            }
+            else {
                 uint32_t base_hex = silo_colors[i];
                 float f = 0.3f + depth * 0.7f;
                 uint8_t r = (uint8_t)(((base_hex >> 16) & 0xFF) * f);
@@ -357,9 +370,56 @@ void draw_wheel(lv_obj_t *cv, int wheel_angle_deg) {
     }
 }
 
+// ── Status bar helpers ──────────────────────────────────────────────────────────
+
+static void update_status_label(lv_obj_t* obj, const char* text, lv_color_t color)
+{
+    if (!obj) return;
+    lv_label_set_text(obj, text);
+    lv_obj_set_style_text_color(obj, color, 0);
+}
+
+static void update_status_labels(
+    const char* wifi_text, lv_color_t wifi_color,
+    const char* as_text,   lv_color_t as_color,
+    const char* touch_text, lv_color_t touch_color,
+    lv_obj_t* lbl_wifi_home,   lv_obj_t* lbl_as_home,   lv_obj_t* lbl_touch_home,
+    lv_obj_t* lbl_wifi_wheel,  lv_obj_t* lbl_as_wheel,  lv_obj_t* lbl_touch_wheel,
+    lv_obj_t* lbl_wifi_disp,   lv_obj_t* lbl_as_disp,   lv_obj_t* lbl_touch_disp,
+    lv_obj_t* lbl_wifi_mech,   lv_obj_t* lbl_as_mech,   lv_obj_t* lbl_touch_mech
+)
+{
+    update_status_label(lbl_wifi_home,  wifi_text,  wifi_color);
+    update_status_label(lbl_as_home,    as_text,    as_color);
+    update_status_label(lbl_touch_home, touch_text, touch_color);
+    update_status_label(lbl_wifi_wheel,  wifi_text,  wifi_color);
+    update_status_label(lbl_as_wheel,    as_text,    as_color);
+    update_status_label(lbl_touch_wheel, touch_text, touch_color);
+    update_status_label(lbl_wifi_disp,   wifi_text,  wifi_color);
+    update_status_label(lbl_as_disp,     as_text,    as_color);
+    update_status_label(lbl_touch_disp,  touch_text, touch_color);
+    update_status_label(lbl_wifi_mech,   wifi_text,  wifi_color);
+    update_status_label(lbl_as_mech,     as_text,    as_color);
+    update_status_label(lbl_touch_mech,  touch_text, touch_color);
+}
+
+// ── Stepper control helpers ──────────────────────────────────────────────────────
+
+static int silo_seek_step(std::optional<uint16_t> raw, float range_scale, float target_deg, float tolerance_deg)
+{
+    if (!raw.has_value()) return INT_MIN;
+    float current = raw.value() * as5600::RAW_TO_DEGREES * range_scale;
+    float diff = target_deg - current;
+    while (diff >  180.0f) diff -= 360.0f;
+    while (diff < -180.0f) diff += 360.0f;
+    if (fabs(diff) <= tolerance_deg) return INT_MIN;
+    return (int)(diff * (4096.0f / 360.0f));
+}
+
 // ── init ─────────────────────────────────────────────────────────────────────
 
-void init() {
+void init()
+{
     cache_mutex = xSemaphoreCreateMutex();
 
     patients_json      = nvs_read("patients",    "[]");

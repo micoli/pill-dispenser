@@ -17,7 +17,8 @@
       "Bash(bun *)",
       "Bash(~/.bun/bin/bun *)",
       "Bash(grep -v)",
-      "Bash(python3 -m yaml)"
+      "Bash(python3 -m yaml)",
+      "Bash(astyle --style=linux --indent-switches --break-closing-braces pillDispenser.h)"
     ],
     "deny": [
       "Read(./.env)",

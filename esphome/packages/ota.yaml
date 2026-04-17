@@ -1,0 +1,30 @@
+ota:
+  - platform: esphome
+    password: "b92819e7ac4974a999f35557746a46bb"
+    on_begin:
+      then:
+        - logger.log: "ota on_begin"
+        - lvgl.resume:
+        - lvgl.page.show: page_wheel
+        - lvgl.widget.show: popup_ota
+        - lambda: |-
+            for (int i = 0; i < 10; i++) {
+              id(lvgl_comp).loop();
+            }
+        - lvgl.widget.redraw:
+        - lambda: |-
+            for (int i = 0; i < 10; i++) {
+              id(lvgl_comp).loop();
+            }
+    on_progress:
+      then:
+      - lambda: |-
+          lv_bar_set_value(id(bar_ota_percentage), (int)x, LV_ANIM_OFF);
+          char buf[32];
+          snprintf(buf, sizeof(buf), "%.1f%%", x);
+          lv_label_set_text(id(lbl_ota_percentage), buf);
+          lv_refr_now(NULL);
+          id(my_display).update();
+          id(lvgl_comp).loop();
+          id(lvgl_comp).loop();
+          id(lvgl_comp).loop();

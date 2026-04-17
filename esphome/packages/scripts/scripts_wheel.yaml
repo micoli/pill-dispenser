@@ -1,0 +1,47 @@
+script:
+  - id: rotate
+    parameters:
+      angle: int
+    then:
+      - lambda: |-
+            int new_angle = id(wheel_angle) - angle + 360;
+            while (new_angle >= 360) new_angle -= 360;
+            id(wheel_angle) = new_angle;
+            ESP_LOGI("rotate", "angle=%d, new_angle=%d", angle, new_angle);
+      - script.execute: update_silo_label
+      - script.execute: draw_wheel
+
+  - id: go_to_silo
+    parameters:
+      silo_index: int
+    mode: restart
+    then:
+      - lambda: |-
+          float target = (float)(((2 - silo_index % 8) % 8 + 8) % 8) * ${silo_angle_step};
+          id(target_silo_angle) = target;
+          id(silo_seeking) = true;
+          ESP_LOGI("go_to_silo", "Seeking silo %d at target angle %.1f°", silo_index, target);
+      - script.execute: silo_feedback_loop
+
+  - id: silo_feedback_loop
+    mode: restart
+    then:
+      - while:
+          condition:
+            lambda: return id(silo_seeking);
+          then:
+            - lambda: |-
+                int steps = pillDispenser::silo_seek_step(
+                  id(my_as5600).read_raw_position(),
+                  id(my_as5600).get_range_scale(),
+                  id(target_silo_angle), ${seek_tolerance_deg}
+                );
+                if (steps == INT_MIN) {
+                  id(silo_seeking) = false;
+                  id(my_stepper)->set_target(id(my_stepper)->current_position);
+                  ESP_LOGI("silo_feedback_loop", "Silo reached at angle %.1f°", id(target_silo_angle));
+                } else {
+                  id(my_stepper)->set_target(id(my_stepper)->current_position + steps);
+                  ESP_LOGD("silo_feedback_loop", "Moving %d steps", steps);
+                }
+            - delay: 150ms

@@ -1,0 +1,36 @@
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          // Boot sequence: timeout fallback (if WiFi not connected after 25s, assume AP is up)
+          if (!id(boot_done)) {
+            uint32_t now = millis() / 1000;
+            uint32_t elapsed = now - id(boot_start_time);
+            if (elapsed > ${boot_timeout}) {
+              lv_label_set_text(id(lbl_boot_wifi), "✅ Portail");
+              lv_obj_set_style_text_color(id(lbl_boot_wifi), lv_color_hex(${color_orange}), 0);
+              id(complete_boot).execute();
+            }
+          }
+          if (pillDispenser::refresh_needed.load()) {
+            pillDispenser::refresh_needed.store(false);
+            id(refresh_display).execute();
+          }
+          auto raw = id(my_as5600).read_raw_position();
+          if (raw) {
+            float angle = (float)(*raw) * as5600::RAW_TO_DEGREES * id(my_as5600).get_range_scale();
+            char buf[10];
+            snprintf(buf, sizeof(buf), "%.1f°", angle);
+            lv_label_set_text(id(lbl_angle), buf);
+          }
+          uint32_t now = millis() / 1000;
+          if (id(last_interaction_time) > 0 &&
+              now - id(last_interaction_time) > ${idle_timeout}) {
+            id(last_interaction_time) = 0;
+            id(show_home_page).execute();
+          }
+  - interval: 60s
+    then:
+      - script.execute: update_time_label
+      - script.execute: update_home_page
+      - script.execute: update_statusbar

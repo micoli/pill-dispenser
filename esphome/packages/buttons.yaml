@@ -1,0 +1,30 @@
+button:
+  - platform: template
+    name: "Rotate CW"
+    id: btn_web_rotate_pos
+    on_press:
+      - script.execute:
+          id: rotate
+          angle: 15
+  - platform: template
+    name: "Rotate CCW"
+    id: btn_web_rotate_neg
+    on_press:
+      - script.execute:
+          id: rotate
+          angle: -15
+  - platform: template
+    name: "Scan I2C Bus"
+    on_press:
+      - lambda: |-
+          std::string result = "";
+          for (uint8_t addr = 1; addr < 127; addr++) {
+            auto err = id(external_i2c).write(addr, nullptr, 0, true);
+            if (err == i2c::ERROR_OK) {
+              char buf[8];
+              snprintf(buf, sizeof(buf), "0x%02X ", addr);
+              result += buf;
+            }
+          }
+          if (result.empty()) result = "none";
+          id(i2c_result).publish_state(result);

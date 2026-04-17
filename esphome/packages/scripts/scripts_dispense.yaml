@@ -1,0 +1,53 @@
+script:
+  - id: dispense_pill
+    then:
+      - lvgl.page.show: page_mechanism
+      - lambda: |-
+          lv_label_set_text(id(lbl_mechanism_step), "Initialisation...");
+          lv_label_set_text(id(lbl_rail_state),  "Rail:  [RETRACTE]");
+          lv_label_set_text(id(lbl_auger_state), "Auger: [RETRACTE]");
+          id(servo_rail).write(-0.5f);
+          id(servo_auger).write(-0.5f);
+      - delay: 500ms
+      - lambda: |-
+          lv_label_set_text(id(lbl_mechanism_step), "Rail en avant...");
+          lv_label_set_text(id(lbl_rail_state), "Rail:  [ETENDU]");
+          id(servo_rail).write(0.5f);
+      - delay: 500ms
+      - lambda: |-
+          lv_label_set_text(id(lbl_mechanism_step), "Auger en avant...");
+          lv_label_set_text(id(lbl_auger_state), "Auger: [ETENDU]");
+          id(servo_auger).write(0.5f);
+      - delay: 1000ms
+      - lambda: lv_label_set_text(id(lbl_mechanism_step), "Vibration...");
+      - repeat:
+          count: 5
+          then:
+            - lambda: |-
+                lv_label_set_text(id(lbl_auger_state), "Auger: [<<<]");
+                id(servo_auger).write(-0.03125f);
+            - delay: 100ms
+            - lambda: |-
+                lv_label_set_text(id(lbl_auger_state), "Auger: [>>>]");
+                id(servo_auger).write(0.03125f);
+            - delay: 100ms
+      - lambda: |-
+          lv_label_set_text(id(lbl_mechanism_step), "Retrait auger...");
+          lv_label_set_text(id(lbl_auger_state), "Auger: [RETRACTE]");
+          id(servo_auger).write(-0.5f);
+      - delay: 500ms
+      - lambda: |-
+          lv_label_set_text(id(lbl_mechanism_step), "Retrait rail...");
+          lv_label_set_text(id(lbl_rail_state), "Rail:  [RETRACTE]");
+          id(servo_rail).write(-0.5f);
+      - lambda: lv_label_set_text(id(lbl_mechanism_step), "Termine!");
+
+  - id: stop_dispense
+    then:
+      - script.stop: dispense_pill
+      - lambda: |-
+          id(servo_rail).write(-0.5f);
+          id(servo_auger).write(-0.5f);
+          lv_label_set_text(id(lbl_mechanism_step), "ARRET D'URGENCE");
+          lv_label_set_text(id(lbl_rail_state),  "Rail:  [RETRACTE]");
+          lv_label_set_text(id(lbl_auger_state), "Auger: [RETRACTE]");

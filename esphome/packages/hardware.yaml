@@ -1,0 +1,63 @@
+i2c:
+  - id: internal_i2c
+    sda: GPIO1
+    scl: GPIO3
+    scan: true
+  - id: external_i2c
+    sda: GPIO11
+    scl: GPIO10
+    scan: true
+
+spi:
+  clk_pin: GPIO40
+  mosi_pin: GPIO45
+
+external_components:
+  - source: 'components'
+
+as5600:
+  id: my_as5600
+  i2c_id: external_i2c
+  direction: counterclockwise
+
+display:
+  - platform: st7789v
+    id: my_display
+    model: Custom
+    cs_pin: GPIO42
+    dc_pin: GPIO41
+    reset_pin: GPIO39
+    width: 240
+    height: 320
+    offset_height: 0
+    offset_width: 0
+    rotation: 270
+    auto_clear_enabled: false
+    data_rate: 80MHz
+    update_interval: 32ms
+
+touchscreen:
+  - platform: cst328
+    id: my_touchscreen
+    i2c_id: internal_i2c
+    display: my_display
+    address: 0x1A
+    interrupt_pin: GPIO4
+    reset_pin: GPIO2
+    transform:
+      mirror_x: true
+      mirror_y: false
+      swap_xy: true
+    calibration:
+      x_min: 0
+      x_max: 320
+      y_min: 0
+      y_max: 240
+    on_update:
+      - lambda: |-
+          static int16_t last_x = -1, last_y = -1;
+          for (auto touch: touches) {
+            if (touch.state <= 2) {
+              id(update_interaction_time).execute();
+            }
+          }

@@ -1,0 +1,57 @@
+script:
+  - id: refresh_display
+    then:
+      - lambda: |-
+          std::string patients_json, medications_json, silos_json, prescriptions_json;
+          if (xSemaphoreTake(pillDispenser::cache_mutex, pdMS_TO_TICKS(200)) == pdTRUE) {
+            patients_json      = pillDispenser::patients_json;
+            medications_json   = pillDispenser::medications_json;
+            silos_json         = pillDispenser::silos_json;
+            prescriptions_json = pillDispenser::prescriptions_json;
+            xSemaphoreGive(pillDispenser::cache_mutex);
+          }
+          id(ts_patients).publish_state(patients_json);
+          id(ts_medications).publish_state(medications_json);
+          id(ts_silos).publish_state(silos_json);
+          id(ts_prescriptions).publish_state(prescriptions_json);
+          lv_label_set_text(id(lbl_dispense_content),
+            pillDispenser::get_dispense_content(
+              patients_json, medications_json, silos_json, prescriptions_json).c_str());
+          id(update_silo_label).execute();
+
+  - id: update_silo_label
+    then:
+      - lambda: |-
+          lv_label_set_text(
+            id(lbl_silo_info),
+            pillDispenser::get_silo_label(id(wheel_angle)).c_str()
+          );
+
+  - id: draw_wheel
+    then:
+      - lambda: |-
+          pillDispenser::draw_wheel(id(my_canvas), id(wheel_angle));
+
+  - id: update_time_label
+    then:
+      - lambda: |-
+          auto now = id(sntp_time).now();
+          if (!now.is_valid()) {
+            return;
+          }
+          char buf[6];
+          snprintf(buf, sizeof(buf), "%02d:%02d", now.hour, now.minute);
+          lv_label_set_text(id(lbl_dispense_time), buf);
+
+  - id: update_home_page
+    then:
+      - lambda: |-
+          auto now = id(sntp_time).now();
+          if (!now.is_valid()) {
+            return;
+          }
+          char datetime_buf[32];
+          snprintf(datetime_buf, sizeof(datetime_buf), "%04d-%02d-%02d %02d:%02d",
+                   now.year, now.month, now.day_of_month, now.hour, now.minute);
+          lv_label_set_text(id(lbl_home_datetime), datetime_buf);
+          lv_label_set_text(id(lbl_home_next_dist), "-- --");

@@ -1,0 +1,189 @@
+id: page_wheel
+skip: false
+bg_opa: TRANSP
+scrollbar_mode: "OFF"
+pad_all: 0
+pad_top: 0
+widgets:
+# Status bar
+- obj:
+    width: 320
+    height: 35
+    y: 0
+    bg_color: 0x1a2a3a
+    border_width: 0
+    border_color: 0x444444
+    border_opa: 50%
+    pad_all: 4
+    clickable: false
+    widgets:
+    - label:
+        text: "WiFi"
+        x: 5
+        y: 0
+        width: 40
+        height: 27
+        text_font: montserrat_12
+        text_color: 0x888888
+    - label:
+        id: lbl_status_wifi_wheel
+        x: 50
+        y: 0
+        width: 25
+        height: 27
+        text: "✅"
+        text_align: CENTER
+        align: CENTER
+        text_font: montserrat_12
+    - label:
+        text: "AS"
+        x: 90
+        y: 0
+        width: 30
+        height: 27
+        text_font: montserrat_12
+        text_color: 0x888888
+    - label:
+        id: lbl_status_as5600_wheel
+        x: 125
+        y: 0
+        width: 25
+        height: 27
+        text: "✅"
+        text_align: CENTER
+        align: CENTER
+        text_font: montserrat_12
+    - label:
+        text: "Touch"
+        x: 165
+        y: 0
+        width: 50
+        height: 27
+        text_font: montserrat_12
+        text_color: 0x888888
+    - label:
+        id: lbl_status_touch_wheel
+        x: 220
+        y: 0
+        width: 25
+        height: 27
+        text: "✅"
+        text_align: CENTER
+        align: CENTER
+        text_font: montserrat_12
+
+- obj:
+    id: root_obj
+    width: 320
+    height: 205
+    y: 35
+    bg_color: 0x203040
+    pad_all: 0
+    border_width: 0
+    radius: 0
+    widgets:
+    - label:
+        id: lbl_silo_info
+        x: 52
+        y: 6
+        width: 216
+        height: 24
+        text: "Silo 0 - Vide"
+        text_color: 0x00C89E
+        text_align: CENTER
+        text_font: montserrat_16
+    - obj:
+        id: wheel_container
+        align: CENTER
+        x: 0
+        y: 0
+        width: 200
+        height: 200
+        bg_opa: TRANSP
+        border_width: 0
+        scrollbar_mode: "OFF"
+        scroll_dir: NONE
+        widgets:
+        - canvas:
+            id: my_canvas
+            x: 0
+            y: 40
+            width: 200
+            height: 120
+            on_ready:
+              - lambda: |-
+                  lv_obj_t *cv = id(my_canvas);
+                  static lv_color_t buf[200 * 120];
+                  lv_canvas_set_buffer(cv, buf, 200, 120, LV_IMG_CF_TRUE_COLOR);
+              - script.execute: draw_wheel
+
+    - button:
+        id: btn_left
+        x: 4
+        y: 90
+        width: 44
+        height: 60
+        bg_color: 0x222266
+        border_color: 0x4444aa
+        border_width: 1
+        on_click:
+          then:
+            - logger.log: "rotate left"
+            - script.execute:
+                id: rotate
+                angle: -15
+        widgets:
+          - label:
+              text: "<"
+              align: CENTER
+              text_color: 0xaaaaff
+
+    - button:
+        id: btn_right
+        x: 272
+        y: 90
+        width: 44
+        height: 60
+        bg_color: 0x222266
+        border_color: 0x4444aa
+        border_width: 1
+        on_click:
+          then:
+            - logger.log: "rotate right"
+            - script.execute:
+                id: rotate
+                angle: 15
+        widgets:
+          - label:
+              text: ">"
+              align: CENTER
+              text_color: 0xaaaaff
+
+    # Angle actuel
+    - label:
+        id: lbl_angle
+        align: BOTTOM_MID
+        y: -20
+        text: "0°"
+        text_color: 0x888888
+
+    - button:
+        id: btn_to_dispense
+        x: 272
+        y: 4
+        width: 44
+        height: 40
+        bg_color: 0x1a3a2a
+        border_color: 0x00C89E
+        border_width: 1
+        on_click:
+          then:
+            - lvgl.page.show: page_dispense
+        widgets:
+          - label:
+              text: "Dist"
+              align: CENTER
+              text_color: 0x00C89E
+              text_font: montserrat_12
+
+    # ── Page 2 : Distribution – qui reçoit quoi ──────────────

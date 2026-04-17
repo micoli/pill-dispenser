@@ -1,0 +1,29 @@
+text_sensor:
+  - platform: template
+    name: "I2C Devices"
+    id: i2c_result
+    update_interval: never
+  - platform: template
+    name: "Patients JSON"
+    id: ts_patients
+    update_interval: never
+    web_server:
+      sorting_group_id: sorting_group_store
+  - platform: template
+    name: "Medications JSON"
+    id: ts_medications
+    update_interval: never
+    web_server:
+      sorting_group_id: sorting_group_store
+  - platform: template
+    name: "Silos JSON"
+    id: ts_silos
+    update_interval: never
+    web_server:
+      sorting_group_id: sorting_group_store
+  - platform: template
+    name: "Prescriptions JSON"
+    id: ts_prescriptions
+    update_interval: never
+    web_server:
+      sorting_group_id: sorting_group_store

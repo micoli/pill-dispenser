@@ -1,0 +1,15 @@
+color:
+  - id: color_black
+    hex: "000000"
+  - id: color_blue
+    hex: "447C8B"
+  - id: color_normal
+    hex: "FFFFFF"
+  - id: color_normal_light
+    hex: "121212"
+  - id: color_red
+    hex: "8f4657"
+  - id: color_green
+    hex: "00C89E"
+  - id: color_orange
+    hex: "F5B05B"

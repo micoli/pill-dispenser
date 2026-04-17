@@ -1,0 +1,29 @@
+sensor:
+  - platform: as5600
+    update_interval: 1s
+    name: Angle
+    unit_of_measurement: '°'
+    accuracy_decimals: 2
+    icon: mdi:rotate-right
+    filters:
+      - delta: 1
+      - lambda: 'return x * as5600::RAW_TO_DEGREES * id(my_as5600).get_range_scale();'
+
+  - platform: as5600
+    id: as5600_angle
+    name: "AS5600 angle"
+    update_interval: 300ms
+    filters:
+      - sliding_window_moving_average:
+          window_size: 5
+          send_every: 1
+  - platform: as5600
+    name: Position
+    raw_position:
+      name: Raw Position
+    gain:
+      name: Gain
+    magnitude:
+      name: Magnitude
+    status:
+      name: Status

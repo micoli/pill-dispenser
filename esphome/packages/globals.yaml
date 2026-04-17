@@ -1,0 +1,23 @@
+globals:
+  - id: wheel_angle
+    type: int
+    restore_value: false
+    initial_value: '0'
+  - id: last_interaction_time
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: boot_done
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: boot_start_time
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: target_silo_angle
+    type: float
+    initial_value: '-1'
+  - id: silo_seeking
+    type: bool
+    initial_value: 'false'
