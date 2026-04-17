@@ -1,0 +1,62 @@
+font:
+  - file: "gfonts://Montserrat"
+    id: font_12
+    size: 12
+    glyphs: " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~éàèùâêîôûçÉÀÈÙÂÊÎÔÛÇëïüÿœæ"
+    extras:
+      - file: "assets/materialdesignicons-webfont.ttf"
+        glyphs:
+          - "${icon_ok}"
+          - "${icon_cancel}"
+
+  - file: "gfonts://Montserrat"
+    id: font_14
+    size: 14
+    glyphs: " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~éàèùâêîôûçÉÀÈÙÂÊÎÔÛÇëïüÿœæ"
+    extras:
+      - file: "assets/materialdesignicons-webfont.ttf"
+        glyphs:
+          - "${icon_ok}"
+          - "${icon_cancel}"
+
+  - file: "gfonts://Montserrat"
+    id: font_16
+    size: 16
+    glyphs: " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~éàèùâêîôûçÉÀÈÙÂÊÎÔÛÇëïüÿœæ"
+    extras:
+      - file: "assets/materialdesignicons-webfont.ttf"
+        glyphs:
+          - "${icon_ok}"
+          - "${icon_cancel}"
+
+  - file: "gfonts://Montserrat"
+    id: font_24
+    size: 24
+    glyphs: " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~éàèùâêîôûçÉÀÈÙÂÊÎÔÛÇëïüÿœæ"
+    extras:
+      - file: "assets/materialdesignicons-webfont.ttf"
+        glyphs:
+          - "${icon_ok}"
+          - "${icon_cancel}"
+          - "${icon_speaker}"
+
+  - file: "gfonts://Montserrat"
+    id: font_28
+    size: 28
+    glyphs: " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~éàèùâêîôûçÉÀÈÙÂÊÎÔÛÇëïüÿœæ"
+    extras:
+      - file: "assets/materialdesignicons-webfont.ttf"
+        glyphs:
+          - "${icon_ok}"
+          - "${icon_cancel}"
+
+  - file: "gfonts://Montserrat"
+    id: font_36
+    size: 36
+    glyphs: " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~éàèùâêîôûçÉÀÈÙÂÊÎÔÛÇëïüÿœæ"
+    extras:
+      - file: "assets/materialdesignicons-webfont.ttf"
+        glyphs:
+          - "${icon_ok}"
+          - "${icon_cancel}"
+

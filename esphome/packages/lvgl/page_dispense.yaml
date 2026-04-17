@@ -5,75 +5,6 @@ scrollbar_mode: "OFF"
 pad_all: 0
 pad_top: 0
 widgets:
-# Status bar
-- obj:
-    width: 320
-    height: 35
-    y: 0
-    bg_color: 0x1a2a3a
-    border_width: 0
-    border_color: 0x444444
-    border_opa: 50%
-    pad_all: 4
-    clickable: false
-    widgets:
-    - label:
-        text: "WiFi"
-        x: 5
-        y: 0
-        width: 40
-        height: 27
-        text_font: montserrat_12
-        text_color: 0x888888
-    - label:
-        id: lbl_status_wifi_dispense
-        x: 50
-        y: 0
-        width: 25
-        height: 27
-        text: "✅"
-        text_align: CENTER
-        align: CENTER
-        text_font: montserrat_12
-    - label:
-        text: "AS"
-        x: 90
-        y: 0
-        width: 30
-        height: 27
-        text_font: montserrat_12
-        text_color: 0x888888
-        text_align: LEFT
-    - label:
-        id: lbl_status_as5600_dispense
-        x: 125
-        y: 0
-        width: 25
-        height: 27
-        text: "✅"
-        text_align: CENTER
-        align: CENTER
-        text_font: montserrat_12
-    - label:
-        text: "Touch"
-        x: 165
-        y: 0
-        width: 50
-        height: 27
-        text_font: montserrat_12
-        text_color: 0x888888
-        text_align: LEFT
-    - label:
-        id: lbl_status_touch_dispense
-        x: 220
-        y: 0
-        width: 25
-        height: 27
-        text: "✅"
-        text_align: CENTER
-        align: CENTER
-        text_font: montserrat_12
-
 - obj:
     width: 320
     height: 205
@@ -82,6 +13,8 @@ widgets:
     pad_all: 0
     border_width: 0
     radius: 0
+    scrollbar_mode: "OFF"
+    scroll_dir: NONE
     widgets:
     - label:
         x: 4
@@ -89,7 +22,7 @@ widgets:
         width: 200
         text: "Distribution"
         text_color: 0x00C89E
-        text_font: montserrat_16
+        text_font: font_16
 
     - label:
         id: lbl_dispense_time
@@ -98,13 +31,13 @@ widgets:
         y: 6
         text: "--:--"
         text_color: 0x888888
-        text_font: montserrat_16
+        text_font: font_16
 
     - obj:
         x: 0
         y: 28
         width: 320
-        height: 176
+        height: 127
         bg_opa: TRANSP
         border_width: 0
         pad_all: 4
@@ -115,12 +48,12 @@ widgets:
             width: 308
             text: "Aucune prescription"
             text_color: 0xDDDDDD
-            text_font: montserrat_14
+            text_font: font_14
             long_mode: WRAP
 
     - button:
         x: 10
-        y: 206
+        y: 160
         width: 100
         height: 40
         bg_color: 0x1a3a2a
@@ -134,24 +67,6 @@ widgets:
               text: "Dispenser"
               align: CENTER
               text_color: 0x00C89E
-              text_font: montserrat_12
-
-    - button:
-        x: 272
-        y: 206
-        width: 44
-        height: 40
-        bg_color: 0x1a2a3a
-        border_color: 0x447C8B
-        border_width: 1
-        on_click:
-          then:
-            - lvgl.page.show: page_wheel
-        widgets:
-          - label:
-              text: "Roue"
-              align: CENTER
-              text_color: 0x447C8B
-              text_font: montserrat_12
+              text_font: font_12
 
     # ── Page 3 : Mécanisme – Affichage et contrôle de la distribution ─

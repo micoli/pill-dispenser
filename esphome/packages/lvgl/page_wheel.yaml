@@ -5,73 +5,6 @@ scrollbar_mode: "OFF"
 pad_all: 0
 pad_top: 0
 widgets:
-# Status bar
-- obj:
-    width: 320
-    height: 35
-    y: 0
-    bg_color: 0x1a2a3a
-    border_width: 0
-    border_color: 0x444444
-    border_opa: 50%
-    pad_all: 4
-    clickable: false
-    widgets:
-    - label:
-        text: "WiFi"
-        x: 5
-        y: 0
-        width: 40
-        height: 27
-        text_font: montserrat_12
-        text_color: 0x888888
-    - label:
-        id: lbl_status_wifi_wheel
-        x: 50
-        y: 0
-        width: 25
-        height: 27
-        text: "✅"
-        text_align: CENTER
-        align: CENTER
-        text_font: montserrat_12
-    - label:
-        text: "AS"
-        x: 90
-        y: 0
-        width: 30
-        height: 27
-        text_font: montserrat_12
-        text_color: 0x888888
-    - label:
-        id: lbl_status_as5600_wheel
-        x: 125
-        y: 0
-        width: 25
-        height: 27
-        text: "✅"
-        text_align: CENTER
-        align: CENTER
-        text_font: montserrat_12
-    - label:
-        text: "Touch"
-        x: 165
-        y: 0
-        width: 50
-        height: 27
-        text_font: montserrat_12
-        text_color: 0x888888
-    - label:
-        id: lbl_status_touch_wheel
-        x: 220
-        y: 0
-        width: 25
-        height: 27
-        text: "✅"
-        text_align: CENTER
-        align: CENTER
-        text_font: montserrat_12
-
 - obj:
     id: root_obj
     width: 320
@@ -91,7 +24,7 @@ widgets:
         text: "Silo 0 - Vide"
         text_color: 0x00C89E
         text_align: CENTER
-        text_font: montserrat_16
+        text_font: font_16
     - obj:
         id: wheel_container
         align: CENTER
@@ -166,24 +99,5 @@ widgets:
         y: -20
         text: "0°"
         text_color: 0x888888
-
-    - button:
-        id: btn_to_dispense
-        x: 272
-        y: 4
-        width: 44
-        height: 40
-        bg_color: 0x1a3a2a
-        border_color: 0x00C89E
-        border_width: 1
-        on_click:
-          then:
-            - lvgl.page.show: page_dispense
-        widgets:
-          - label:
-              text: "Dist"
-              align: CENTER
-              text_color: 0x00C89E
-              text_font: montserrat_12
 
     # ── Page 2 : Distribution – qui reçoit quoi ──────────────

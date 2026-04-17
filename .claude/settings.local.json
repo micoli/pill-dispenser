@@ -18,7 +18,14 @@
       "Bash(~/.bun/bin/bun *)",
       "Bash(grep -v)",
       "Bash(python3 -m yaml)",
-      "Bash(astyle --style=linux --indent-switches --break-closing-braces pillDispenser.h)"
+      "Bash(astyle --style=linux --indent-switches --break-closing-braces pillDispenser.h)",
+      "Bash(python3 *)",
+      "WebFetch(domain:docs.waveshare.com)",
+      "WebFetch(domain:www.waveshare.com)",
+      "WebSearch",
+      "WebFetch(domain:spotpear.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:files.waveshare.com)"
     ],
     "deny": [
       "Read(./.env)",

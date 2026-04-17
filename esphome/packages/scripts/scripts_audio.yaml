@@ -1,0 +1,7 @@
+script:
+  - id: play_notification
+    then:
+      - lambda: |-
+          extern const uint8_t audio_notification_data[];
+          extern const size_t audio_notification_size;
+          id(i2s_speaker).play(audio_notification_data, audio_notification_size);

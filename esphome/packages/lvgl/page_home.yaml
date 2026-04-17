@@ -5,73 +5,6 @@ scrollbar_mode: "OFF"
 pad_all: 0
 pad_top: 0
 widgets:
-# Status bar
-- obj:
-    width: 320
-    height: 35
-    y: 0
-    bg_color: 0x1a2a3a
-    border_width: 0
-    border_color: 0x444444
-    border_opa: 50%
-    pad_all: 4
-    clickable: false
-    widgets:
-    - label:
-        text: "WiFi"
-        x: 5
-        y: 0
-        width: 40
-        height: 27
-        text_font: montserrat_12
-        text_color: 0x888888
-    - label:
-        id: lbl_status_wifi
-        x: 50
-        y: 0
-        width: 25
-        height: 27
-        text: "✅"
-        text_align: CENTER
-        align: CENTER
-        text_font: montserrat_12
-    - label:
-        text: "AS"
-        x: 90
-        y: 0
-        width: 30
-        height: 27
-        text_font: montserrat_12
-        text_color: 0x888888
-    - label:
-        id: lbl_status_as5600
-        x: 125
-        y: 0
-        width: 25
-        height: 27
-        text: "✅"
-        text_align: CENTER
-        align: CENTER
-        text_font: montserrat_12
-    - label:
-        text: "Touch"
-        x: 165
-        y: 0
-        width: 50
-        height: 27
-        text_font: montserrat_12
-        text_color: 0x888888
-    - label:
-        id: lbl_status_touch
-        x: 220
-        y: 0
-        width: 25
-        height: 27
-        text: "✅"
-        text_align: CENTER
-        align: CENTER
-        text_font: montserrat_12
-
 - obj:
     id: home_root_obj
     width: 320
@@ -95,7 +28,7 @@ widgets:
         text: "----/--/-- --:--"
         text_align: CENTER
         text_color: 0x00C89E
-        text_font: montserrat_28
+        text_font: font_28
     - label:
         text: "Prochaine distribution:"
         align: CENTER
@@ -105,7 +38,7 @@ widgets:
         height: 20
         text_align: CENTER
         text_color: 0x888888
-        text_font: montserrat_14
+        text_font: font_14
     - label:
         id: lbl_home_next_dist
         align: CENTER
@@ -116,4 +49,22 @@ widgets:
         text: "-- --"
         text_align: CENTER
         text_color: 0x00C89E
-        text_font: montserrat_24
+        text_font: font_24
+    - button:
+        id: btn_play_sound
+        x: 272
+        y: 161
+        width: 44
+        height: 40
+        bg_color: 0x203040
+        border_width: 0
+        radius: 8
+        on_click:
+          then:
+            - script.execute: play_notification
+        widgets:
+          - label:
+              align: CENTER
+              text: $icon_speaker
+              text_font: font_24
+              text_color: 0x888888

@@ -22,7 +22,7 @@ script:
   - id: draw_wheel
     then:
       - lambda: |-
-          PillUI::draw_wheel(id(my_canvas), id(wheel_angle));
+          PillUI::draw_wheel(id(my_canvas), id(wheel_angle), font_12->get_lv_font());
 
   - id: update_time_label
     then:
@@ -43,7 +43,7 @@ script:
             return;
           }
           char datetime_buf[32];
-          snprintf(datetime_buf, sizeof(datetime_buf), "%04d-%02d-%02d %02d:%02d",
-                   now.year, now.month, now.day_of_month, now.hour, now.minute);
+          snprintf(datetime_buf, sizeof(datetime_buf), "%02d:%02d %02d/%02d/%04d",
+                   now.hour, now.minute, now.day_of_month, now.month, now.year);
           lv_label_set_text(id(lbl_home_datetime), datetime_buf);
           lv_label_set_text(id(lbl_home_next_dist), "-- --");

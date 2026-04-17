@@ -23,7 +23,7 @@ widgets:
         height: 40
         text_align: CENTER
         text_color: 0x00C89E
-        text_font: montserrat_24
+        text_font: font_24
 
     # WiFi row
     - label:
@@ -33,16 +33,16 @@ widgets:
         width: 60
         height: 30
         text_color: 0x888888
-        text_font: montserrat_14
+        text_font: font_14
     - label:
         id: lbl_boot_wifi
         x: 100
         y: 90
         width: 200
         height: 30
-        text: "⏳"
+        text: "..."
         text_color: 0x888888
-        text_font: montserrat_14
+        text_font: font_14
 
     - label:
         text: "AS5600"
@@ -51,16 +51,16 @@ widgets:
         width: 60
         height: 30
         text_color: 0x888888
-        text_font: montserrat_14
+        text_font: font_14
     - label:
         id: lbl_boot_as5600
         x: 100
         y: 120
         width: 200
         height: 30
-        text: "⏳"
+        text: "..."
         text_color: 0x888888
-        text_font: montserrat_14
+        text_font: font_14
 
     # Touch row
     - label:
@@ -70,16 +70,16 @@ widgets:
         width: 60
         height: 30
         text_color: 0x888888
-        text_font: montserrat_14
+        text_font: font_14
     - label:
         id: lbl_boot_touch
         x: 100
         y: 150
         width: 200
         height: 30
-        text: "⏳"
+        text: "..."
         text_color: 0x888888
-        text_font: montserrat_14
+        text_font: font_14
 
     # Status message at bottom
     - label:
@@ -91,6 +91,6 @@ widgets:
         height: 30
         text_align: CENTER
         text_color: 0x888888
-        text_font: montserrat_14
+        text_font: font_14
 
     # ── Home Page ──────────────────────────────────────────────────────────

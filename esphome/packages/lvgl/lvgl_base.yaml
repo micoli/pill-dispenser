@@ -3,6 +3,7 @@ lvgl:
   displays: my_display
   touchscreens: my_touchscreen
   buffer_size: 25%
+  default_font: font_14
   style_definitions:
     - id: stl_popup
       x: 15
@@ -25,6 +26,200 @@ lvgl:
   top_layer:
     widgets:
       - obj:
+          id: statusbar
+          width: 320
+          height: 35
+          y: 0
+          bg_color: 0x1a2a3a
+          border_width: 0
+          border_color: 0x444444
+          border_opa: 50%
+          pad_all: 4
+          radius: 0
+          clickable: false
+          hidden: true
+          scrollbar_mode: "OFF"
+          scroll_dir: NONE
+          widgets:
+          - button:
+              id: btn_burger
+              x: 0
+              y: 0
+              width: 44
+              height: 27
+              bg_color: 0x1a2a3a
+              border_width: 0
+              radius: 0
+              on_click:
+                then:
+                  - script.execute: toggle_nav_menu
+              widgets:
+                - label:
+                    id: lbl_burger_icon
+                    text: "|||"
+                    align: CENTER
+                    text_color: 0xAAAAAA
+          - label:
+              text: "WiFi"
+              x: 50
+              y: 0
+              width: 35
+              height: 27
+              text_font: font_12
+              text_color: 0x888888
+          - label:
+              id: lbl_status_wifi
+              x: 87
+              y: 0
+              width: 25
+              height: 27
+              text: ""
+              text_align: CENTER
+              text_font: font_12
+          - label:
+              text: "AS"
+              x: 118
+              y: 0
+              width: 25
+              height: 27
+              text_font: font_12
+              text_color: 0x888888
+          - label:
+              id: lbl_status_as5600
+              x: 147
+              y: 0
+              width: 25
+              height: 27
+              text: ""
+              text_align: CENTER
+              text_font: font_12
+          - label:
+              text: "Touch"
+              x: 178
+              y: 0
+              width: 45
+              height: 27
+              text_font: font_12
+              text_color: 0x888888
+          - label:
+              id: lbl_status_touch
+              x: 228
+              y: 0
+              width: 25
+              height: 27
+              text: ""
+              text_align: CENTER
+              text_font: font_12
+
+      - obj:
+          id: nav_overlay
+          x: 0
+          y: 35
+          width: 320
+          height: 205
+          hidden: true
+          bg_opa: 30%
+          bg_color: 0x000000
+          border_width: 0
+          radius: 0
+          on_click:
+            then:
+              - script.execute: toggle_nav_menu
+
+      - obj:
+          id: nav_popup
+          x: 0
+          y: 35
+          width: 148
+          hidden: true
+          bg_color: 0x1a2a3a
+          border_color: 0x447C8B
+          border_width: 1
+          radius: 4
+          pad_all: 0
+          scrollbar_mode: "OFF"
+          scroll_dir: NONE
+          widgets:
+            - button:
+                x: 0
+                y: 0
+                width: 148
+                height: 46
+                bg_color: 0x203040
+                border_width: 0
+                border_side: BOTTOM
+                border_color: 0x2a3a4a
+                radius: 0
+                on_click:
+                  then:
+                    - script.execute: toggle_nav_menu
+                    - lvgl.page.show: page_home
+                widgets:
+                  - label:
+                      text: "Accueil"
+                      align: CENTER
+                      text_color: 0xDDDDDD
+                      text_font: font_14
+            - button:
+                x: 0
+                y: 46
+                width: 148
+                height: 46
+                bg_color: 0x203040
+                border_width: 0
+                border_side: BOTTOM
+                border_color: 0x2a3a4a
+                radius: 0
+                on_click:
+                  then:
+                    - script.execute: toggle_nav_menu
+                    - lvgl.page.show: page_wheel
+                widgets:
+                  - label:
+                      text: "Roue"
+                      align: CENTER
+                      text_color: 0xDDDDDD
+                      text_font: font_14
+            - button:
+                x: 0
+                y: 92
+                width: 148
+                height: 46
+                bg_color: 0x203040
+                border_width: 0
+                border_side: BOTTOM
+                border_color: 0x2a3a4a
+                radius: 0
+                on_click:
+                  then:
+                    - script.execute: toggle_nav_menu
+                    - lvgl.page.show: page_dispense
+                widgets:
+                  - label:
+                      text: "Distribution"
+                      align: CENTER
+                      text_color: 0xDDDDDD
+                      text_font: font_14
+            - button:
+                x: 0
+                y: 138
+                width: 148
+                height: 46
+                bg_color: 0x203040
+                border_width: 0
+                radius: 0
+                on_click:
+                  then:
+                    - script.execute: toggle_nav_menu
+                    - lvgl.page.show: page_mechanism
+                widgets:
+                  - label:
+                      text: "Mécanisme"
+                      align: CENTER
+                      text_color: 0xDDDDDD
+                      text_font: font_14
+
+      - obj:
           id: popup_ota
           styles: stl_popup
           hidden: true
@@ -36,7 +231,7 @@ lvgl:
             - label:
                 width: "100%"
                 align: TOP_MID
-                text_font: montserrat_24
+                text_font: font_24
                 text_align: CENTER
                 text_color: 0xABABAB
                 text: "OTA in progress"
@@ -44,7 +239,7 @@ lvgl:
                 id: lbl_ota_percentage
                 width: "100%"
                 align: center
-                text_font: montserrat_36
+                text_font: font_36
                 text_align: CENTER
                 text_color: 0xABABAB
                 text: "0 %"

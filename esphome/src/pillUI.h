@@ -14,10 +14,8 @@ struct StatusWidgets
     lv_obj_t* touch;
 };
 
-void draw_wheel(lv_obj_t* cv, int wheel_angle_deg);
-void update_status_bars(bool wifi_ok, bool as5600_ok, bool touch_ok,
-                        StatusWidgets home, StatusWidgets wheel,
-                        StatusWidgets dispense, StatusWidgets mechanism);
+void draw_wheel(lv_obj_t* cv, int wheel_angle_deg, const lv_font_t* digit_font);
+void update_status_bars(bool wifi_ok, bool as5600_ok, bool touch_ok, StatusWidgets bar);
 
 // ── Implementation ──────────────────────────────────────────────────────────
 
@@ -36,9 +34,11 @@ inline void draw_status_label(lv_obj_t* obj, const char* text, lv_color_t color)
 }
 }
 
-inline void draw_wheel(lv_obj_t* cv, int wheel_angle_deg)
+inline void draw_wheel(lv_obj_t* cv, int wheel_angle_deg, const lv_font_t* digit_font)
 {
     if (!cv) return;
+
+    lv_canvas_fill_bg(cv, lv_color_hex(0x203040), LV_OPA_COVER);
 
     const int cx = 100, cy = 60, rx = 80, ry = 50;
     const float PI = 3.14159265f;
@@ -81,7 +81,7 @@ inline void draw_wheel(lv_obj_t* cv, int wheel_angle_deg)
             lv_draw_label_dsc_init(&td);
             td.color = lv_color_white();
             td.opa = LV_OPA_COVER;
-            td.font = &lv_font_montserrat_12;
+            td.font = digit_font;
             char num[3];
             snprintf(num, sizeof(num), "%d", i + 1);
             int ty = sy - sh / 2 - 14;
@@ -98,34 +98,17 @@ inline void draw_wheel(lv_obj_t* cv, int wheel_angle_deg)
     lv_canvas_draw_rect(cv, cx - 5, cy - 3, 10, 6, &hd);
 }
 
-inline void update_status_bars(bool wifi_ok, bool as5600_ok, bool touch_ok,
-                               StatusWidgets home, StatusWidgets wheel,
-                               StatusWidgets dispense, StatusWidgets mechanism)
+inline void update_status_bars(bool wifi_ok, bool as5600_ok, bool touch_ok, StatusWidgets bar)
 {
-    const char* wifi_text = wifi_ok ? "✅" : "⚠️";
-    lv_color_t wifi_color = wifi_ok ? lv_color_hex(0x00C89E) : lv_color_hex(0xF5B05B);
-
-    const char* as_text = as5600_ok ? "✅" : "❌";
-    lv_color_t as_color = as5600_ok ? lv_color_hex(0x00C89E) : lv_color_hex(0x8f4657);
-
-    const char* touch_text = touch_ok ? "✅" : "❌";
-    lv_color_t touch_color = touch_ok ? lv_color_hex(0x00C89E) : lv_color_hex(0x8f4657);
-
-    internal_::draw_status_label(home.wifi, wifi_text, wifi_color);
-    internal_::draw_status_label(home.as5600, as_text, as_color);
-    internal_::draw_status_label(home.touch, touch_text, touch_color);
-
-    internal_::draw_status_label(wheel.wifi, wifi_text, wifi_color);
-    internal_::draw_status_label(wheel.as5600, as_text, as_color);
-    internal_::draw_status_label(wheel.touch, touch_text, touch_color);
-
-    internal_::draw_status_label(dispense.wifi, wifi_text, wifi_color);
-    internal_::draw_status_label(dispense.as5600, as_text, as_color);
-    internal_::draw_status_label(dispense.touch, touch_text, touch_color);
-
-    internal_::draw_status_label(mechanism.wifi, wifi_text, wifi_color);
-    internal_::draw_status_label(mechanism.as5600, as_text, as_color);
-    internal_::draw_status_label(mechanism.touch, touch_text, touch_color);
+    internal_::draw_status_label(bar.wifi,
+        wifi_ok ? "\U000F0E1E" : "\U000F1398",
+        wifi_ok ? lv_color_hex(0x00C89E) : lv_color_hex(0xF5B05B));
+    internal_::draw_status_label(bar.as5600,
+        as5600_ok ? "\U000F0E1E" : "\U000F1398",
+        as5600_ok ? lv_color_hex(0x00C89E) : lv_color_hex(0x8f4657));
+    internal_::draw_status_label(bar.touch,
+        touch_ok ? "\U000F0E1E" : "\U000F1398",
+        touch_ok ? lv_color_hex(0x00C89E) : lv_color_hex(0x8f4657));
 }
 
 } // namespace PillUI

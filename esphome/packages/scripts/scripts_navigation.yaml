@@ -16,10 +16,25 @@ script:
 
   - id: complete_boot
     then:
-      - lambda: 'id(boot_done) = true;'
+      - lambda: |-
+          id(boot_done) = true;
+          lv_label_set_text(id(lbl_burger_icon), LV_SYMBOL_LIST);
+      - lvgl.widget.show: statusbar
       - script.execute: show_home_page
       - script.execute: update_home_page
       - script.execute: update_statusbar
+
+  - id: toggle_nav_menu
+    then:
+      - lambda: |-
+          bool hidden = lv_obj_has_flag(id(nav_popup), LV_OBJ_FLAG_HIDDEN);
+          if (hidden) {
+            lv_obj_clear_flag(id(nav_popup), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_clear_flag(id(nav_overlay), LV_OBJ_FLAG_HIDDEN);
+          } else {
+            lv_obj_add_flag(id(nav_popup), LV_OBJ_FLAG_HIDDEN);
+            lv_obj_add_flag(id(nav_overlay), LV_OBJ_FLAG_HIDDEN);
+          }
 
   - id: update_interaction_time
     then:
@@ -34,8 +49,5 @@ script:
           bool touch_ok  = (id(internal_i2c).write(0x1A, nullptr, 0, true) == esphome::i2c::ERROR_OK);
           PillUI::update_status_bars(
               wifi_ok, as5600_ok, touch_ok,
-              {id(lbl_status_wifi),           id(lbl_status_as5600),           id(lbl_status_touch)},
-              {id(lbl_status_wifi_wheel),     id(lbl_status_as5600_wheel),     id(lbl_status_touch_wheel)},
-              {id(lbl_status_wifi_dispense),  id(lbl_status_as5600_dispense),  id(lbl_status_touch_dispense)},
-              {id(lbl_status_wifi_mechanism), id(lbl_status_as5600_mechanism), id(lbl_status_touch_mechanism)}
+              {id(lbl_status_wifi), id(lbl_status_as5600), id(lbl_status_touch)}
           );

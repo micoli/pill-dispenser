@@ -23,17 +23,21 @@ substitutions:
   seek_tolerance_deg: "3.0"
   # Misc
   timezone:        "Europe/Paris"
+  icon_burger_menu: "\U000F035C"
+  icon_ok: "\U000F0E1E"
+  icon_cancel: "\U000F1398"
+  icon_speaker: "\U000F057E"
 
 esphome:
   name: "pill-dispenser"
   friendly_name: "pill-dispenser"
   includes:
-    - includes/pillDispenser.h
-    - includes/pillData.h
-    - includes/pillWebApi.h
-    - includes/pillLogic.h
-    - includes/pillUI.h
-    - includes/pillMechanism.h
+    - src/pillDispenser.h
+    - src/pillData.h
+    - src/pillWebApi.h
+    - src/pillLogic.h
+    - src/pillUI.h
+    - src/pillMechanism.h
   on_boot:
     - priority: 600
       then:
@@ -63,4 +67,7 @@ packages:
   scripts_boot:       !include packages/scripts/scripts_boot.yaml
   scripts_wheel:      !include packages/scripts/scripts_wheel.yaml
   scripts_dispense:   !include packages/scripts/scripts_dispense.yaml
+  scripts_audio:      !include packages/scripts/scripts_audio.yaml
+  audio:              !include packages/audio.yaml
+  fonts:              !include packages/fonts.yaml
   lvgl:               !include packages/lvgl/lvgl_base.yaml
