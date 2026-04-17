@@ -29,19 +29,13 @@ script:
   - id: update_statusbar
     then:
       - lambda: |-
-          bool wifi_connected = esphome::wifi::global_wifi_component->is_connected();
-          const char* wifi_text = wifi_connected ? "✅" : "⚠️";
-          lv_color_t wifi_color = wifi_connected ? lv_color_hex(${color_green}) : lv_color_hex(${color_orange});
-          auto raw = id(my_as5600).read_raw_position();
-          const char* as_text = raw ? "✅" : "❌";
-          lv_color_t as_color = raw ? lv_color_hex(${color_green}) : lv_color_hex(${color_red});
-          auto err = id(internal_i2c).write(0x1A, nullptr, 0, true);
-          const char* touch_text = (err == esphome::i2c::ERROR_OK) ? "✅" : "❌";
-          lv_color_t touch_color = (err == esphome::i2c::ERROR_OK) ? lv_color_hex(${color_green}) : lv_color_hex(${color_red});
-          pillDispenser::update_status_labels(
-            wifi_text, wifi_color, as_text, as_color, touch_text, touch_color,
-            id(lbl_status_wifi), id(lbl_status_as5600), id(lbl_status_touch),
-            id(lbl_status_wifi_wheel), id(lbl_status_as5600_wheel), id(lbl_status_touch_wheel),
-            id(lbl_status_wifi_dispense), id(lbl_status_as5600_dispense), id(lbl_status_touch_dispense),
-            id(lbl_status_wifi_mechanism), id(lbl_status_as5600_mechanism), id(lbl_status_touch_mechanism)
+          bool wifi_ok   = esphome::wifi::global_wifi_component->is_connected();
+          bool as5600_ok = (bool)id(my_as5600).read_raw_position();
+          bool touch_ok  = (id(internal_i2c).write(0x1A, nullptr, 0, true) == esphome::i2c::ERROR_OK);
+          PillUI::update_status_bars(
+              wifi_ok, as5600_ok, touch_ok,
+              {id(lbl_status_wifi),           id(lbl_status_as5600),           id(lbl_status_touch)},
+              {id(lbl_status_wifi_wheel),     id(lbl_status_as5600_wheel),     id(lbl_status_touch_wheel)},
+              {id(lbl_status_wifi_dispense),  id(lbl_status_as5600_dispense),  id(lbl_status_touch_dispense)},
+              {id(lbl_status_wifi_mechanism), id(lbl_status_as5600_mechanism), id(lbl_status_touch_mechanism)}
           );

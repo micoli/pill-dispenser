@@ -12,8 +12,7 @@ interval:
               id(complete_boot).execute();
             }
           }
-          if (pillDispenser::refresh_needed.load()) {
-            pillDispenser::refresh_needed.store(false);
+          if (PillDataStore::consume_refresh()) {
             id(refresh_display).execute();
           }
           auto raw = id(my_as5600).read_raw_position();

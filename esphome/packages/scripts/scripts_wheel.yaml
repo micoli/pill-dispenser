@@ -31,7 +31,7 @@ script:
             lambda: return id(silo_seeking);
           then:
             - lambda: |-
-                int steps = pillDispenser::silo_seek_step(
+                int steps = PillMechanism::silo_seek_step(
                   id(my_as5600).read_raw_position(),
                   id(my_as5600).get_range_scale(),
                   id(target_silo_angle), ${seek_tolerance_deg}

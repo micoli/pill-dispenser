@@ -28,11 +28,16 @@ esphome:
   name: "pill-dispenser"
   friendly_name: "pill-dispenser"
   includes:
-    - pillDispenser.h
+    - includes/pillDispenser.h
+    - includes/pillData.h
+    - includes/pillWebApi.h
+    - includes/pillLogic.h
+    - includes/pillUI.h
+    - includes/pillMechanism.h
   on_boot:
     - priority: 600
       then:
-        - lambda: 'pillDispenser::init();'
+        - lambda: 'PillDispenser::init();'
     - priority: -200
       then:
         - lambda: 'id(boot_start_time) = millis() / 1000;'
