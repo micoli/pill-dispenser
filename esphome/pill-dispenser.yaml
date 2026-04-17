@@ -540,6 +540,20 @@ script:
             lv_label_set_text(id(lbl_status_touch_dispense), touch_text);
             lv_obj_set_style_text_color(id(lbl_status_touch_dispense), touch_color, 0);
           }
+
+          // Page Mechanism
+          if (id(lbl_status_wifi_mechanism)) {
+            lv_label_set_text(id(lbl_status_wifi_mechanism), wifi_text);
+            lv_obj_set_style_text_color(id(lbl_status_wifi_mechanism), wifi_color, 0);
+          }
+          if (id(lbl_status_as5600_mechanism)) {
+            lv_label_set_text(id(lbl_status_as5600_mechanism), as_text);
+            lv_obj_set_style_text_color(id(lbl_status_as5600_mechanism), as_color, 0);
+          }
+          if (id(lbl_status_touch_mechanism)) {
+            lv_label_set_text(id(lbl_status_touch_mechanism), touch_text);
+            lv_obj_set_style_text_color(id(lbl_status_touch_mechanism), touch_color, 0);
+          }
   - id: go_to_silo
     parameters:
       silo_index: int
@@ -588,11 +602,85 @@ script:
                 ESP_LOGD("silo_feedback_loop", "Moving %d steps (%.1f degrees)", steps, diff);
             - delay: 150ms
 
+  - id: dispense_pill
+    then:
+      - lvgl.page.show: page_mechanism
+      - lambda: |-
+          lv_label_set_text(id(lbl_mechanism_step), "Initialisation...");
+          lv_label_set_text(id(lbl_rail_state),  "Rail:  [RETRACTE]");
+          lv_label_set_text(id(lbl_auger_state), "Auger: [RETRACTE]");
+          id(servo_rail).write(-0.5f);
+          id(servo_auger).write(-0.5f);
+      - delay: 500ms
+      - lambda: |-
+          lv_label_set_text(id(lbl_mechanism_step), "Rail en avant...");
+          lv_label_set_text(id(lbl_rail_state), "Rail:  [ETENDU]");
+          id(servo_rail).write(0.5f);
+      - delay: 500ms
+      - lambda: |-
+          lv_label_set_text(id(lbl_mechanism_step), "Auger en avant...");
+          lv_label_set_text(id(lbl_auger_state), "Auger: [ETENDU]");
+          id(servo_auger).write(0.5f);
+      - delay: 1000ms
+      - lambda: lv_label_set_text(id(lbl_mechanism_step), "Vibration...");
+      - repeat:
+          count: 5
+          then:
+            - lambda: |-
+                lv_label_set_text(id(lbl_auger_state), "Auger: [<<<]");
+                id(servo_auger).write(-0.03125f);
+            - delay: 100ms
+            - lambda: |-
+                lv_label_set_text(id(lbl_auger_state), "Auger: [>>>]");
+                id(servo_auger).write(0.03125f);
+            - delay: 100ms
+      - lambda: |-
+          lv_label_set_text(id(lbl_mechanism_step), "Retrait auger...");
+          lv_label_set_text(id(lbl_auger_state), "Auger: [RETRACTE]");
+          id(servo_auger).write(-0.5f);
+      - delay: 500ms
+      - lambda: |-
+          lv_label_set_text(id(lbl_mechanism_step), "Retrait rail...");
+          lv_label_set_text(id(lbl_rail_state), "Rail:  [RETRACTE]");
+          id(servo_rail).write(-0.5f);
+      - lambda: lv_label_set_text(id(lbl_mechanism_step), "Termine!");
+
+  - id: stop_dispense
+    then:
+      - script.stop: dispense_pill
+      - lambda: |-
+          id(servo_rail).write(-0.5f);
+          id(servo_auger).write(-0.5f);
+          lv_label_set_text(id(lbl_mechanism_step), "ARRET D'URGENCE");
+          lv_label_set_text(id(lbl_rail_state),  "Rail:  [RETRACTE]");
+          lv_label_set_text(id(lbl_auger_state), "Auger: [RETRACTE]");
+
 pcf8574:
   - id: pcf_hub
     address: 0x20
     i2c_id: external_i2c
     pcf8575: false
+
+pca9685:
+  id: pca9685_1
+  i2c_id: external_i2c
+  address: 0x40
+  frequency: 50
+
+output:
+  - platform: pca9685
+    id: pca_channel0
+    channel: 0
+
+  - platform: pca9685
+    id: pca_channel1
+    channel: 1
+
+servo:
+  - id: servo_rail
+    output: pca_channel0
+  - id: servo_auger
+    output: pca_channel1
 
 stepper:
   - platform: uln2003
@@ -1222,6 +1310,24 @@ lvgl:
                   long_mode: WRAP
 
           - button:
+              x: 10
+              y: 206
+              width: 100
+              height: 40
+              bg_color: 0x1a3a2a
+              border_color: 0x00C89E
+              border_width: 1
+              on_click:
+                then:
+                  - script.execute: dispense_pill
+              widgets:
+                - label:
+                    text: "Dispenser"
+                    align: CENTER
+                    text_color: 0x00C89E
+                    text_font: montserrat_12
+
+          - button:
               x: 272
               y: 206
               width: 44
@@ -1235,6 +1341,161 @@ lvgl:
               widgets:
                 - label:
                     text: "Roue"
+                    align: CENTER
+                    text_color: 0x447C8B
+                    text_font: montserrat_12
+
+    # ── Page 3 : Mécanisme – Affichage et contrôle de la distribution ─
+    - id: page_mechanism
+      skip: false
+      bg_opa: TRANSP
+      scrollbar_mode: "OFF"
+      pad_all: 0
+      pad_top: 0
+      on_load:
+        - lambda: lv_label_set_text(id(lbl_mechanism_step), "En attente...");
+      widgets:
+      # Status bar
+      - obj:
+          width: 320
+          height: 35
+          y: 0
+          bg_color: 0x1a2a3a
+          border_width: 0
+          border_color: 0x444444
+          border_opa: 50%
+          pad_all: 4
+          clickable: false
+          widgets:
+          - label:
+              text: "WiFi"
+              x: 5
+              y: 0
+              width: 40
+              height: 27
+              text_font: montserrat_12
+              text_color: 0x888888
+          - label:
+              id: lbl_status_wifi_mechanism
+              x: 50
+              y: 0
+              width: 25
+              height: 27
+              text: "✅"
+              text_align: CENTER
+              align: CENTER
+              text_font: montserrat_12
+          - label:
+              text: "AS"
+              x: 90
+              y: 0
+              width: 30
+              height: 27
+              text_font: montserrat_12
+              text_color: 0x888888
+              text_align: LEFT
+          - label:
+              id: lbl_status_as5600_mechanism
+              x: 125
+              y: 0
+              width: 25
+              height: 27
+              text: "✅"
+              text_align: CENTER
+              align: CENTER
+              text_font: montserrat_12
+          - label:
+              text: "Touch"
+              x: 165
+              y: 0
+              width: 50
+              height: 27
+              text_font: montserrat_12
+              text_color: 0x888888
+              text_align: LEFT
+          - label:
+              id: lbl_status_touch_mechanism
+              x: 220
+              y: 0
+              width: 25
+              height: 27
+              text: "✅"
+              text_align: CENTER
+              align: CENTER
+              text_font: montserrat_12
+
+      # Content area
+      - obj:
+          width: 320
+          height: 205
+          y: 35
+          bg_color: 0x203040
+          pad_all: 0
+          border_width: 0
+          radius: 0
+          widgets:
+          - label:
+              text: "Mécanisme"
+              x: 10
+              y: 8
+              text_font: montserrat_16
+              text_color: 0x00C89E
+
+          - label:
+              id: lbl_mechanism_step
+              text: "En attente..."
+              x: 10
+              y: 40
+              width: 220
+              text_font: montserrat_16
+              text_color: 0xFFFFFF
+
+          - label:
+              id: lbl_rail_state
+              text: "Rail:  [RETRACTE]"
+              x: 10
+              y: 80
+              text_font: montserrat_14
+              text_color: 0xAAAAAA
+
+          - label:
+              id: lbl_auger_state
+              text: "Auger: [RETRACTE]"
+              x: 10
+              y: 110
+              text_font: montserrat_14
+              text_color: 0xAAAAAA
+
+          - button:
+              x: 10
+              y: 155
+              width: 100
+              height: 40
+              bg_color: 0xCC2200
+              on_click:
+                then:
+                  - script.execute: stop_dispense
+              widgets:
+                - label:
+                    text: "STOP"
+                    align: CENTER
+                    text_color: 0xFFFFFF
+                    text_font: montserrat_16
+
+          - button:
+              x: 272
+              y: 4
+              width: 44
+              height: 40
+              bg_color: 0x1a2a3a
+              border_color: 0x447C8B
+              border_width: 1
+              on_click:
+                then:
+                  - lvgl.page.show: page_wheel
+              widgets:
+                - label:
+                    text: "<"
                     align: CENTER
                     text_color: 0x447C8B
                     text_font: montserrat_12
