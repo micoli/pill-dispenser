@@ -1,4 +1,9 @@
 {
+  "env": {
+    "CLAUDE_CODE_EFFORT_LEVEL": "medium",
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "0",
+    "ENABLE_TOOL_SEARCH": "auto:5"
+  },
   "permissions": {
     "allow": [
       "Bash(rtk *)",
@@ -25,14 +30,21 @@
       "WebSearch",
       "WebFetch(domain:spotpear.com)",
       "WebFetch(domain:github.com)",
-      "WebFetch(domain:files.waveshare.com)"
+      "WebFetch(domain:files.waveshare.com)",
+      "Bash(xargs ls *)",
+      "Bash(xargs cat *)",
+      "WebFetch(domain:components.espressif.com)",
+      "Bash(git stash *)",
+      "Bash(docker exec *)",
+      "mcp__plugin_context7_context7__resolve-library-id",
+      "mcp__plugin_context7_context7__query-docs"
     ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
       "Read(./webapp/dist)",
-      "Read(./esphome/.esphome)",
       "Read(./esphome/cache)",
+      "Read(./cache)",
       "Read(./.idea)"
     ]
   }
