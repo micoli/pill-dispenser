@@ -50,21 +50,3 @@ widgets:
         text_align: CENTER
         text_color: 0x00C89E
         text_font: font_24
-    - button:
-        id: btn_play_sound
-        x: 272
-        y: 161
-        width: 44
-        height: 40
-        bg_color: 0x203040
-        border_width: 0
-        radius: 8
-        on_click:
-          then:
-            - script.execute: play_notification
-        widgets:
-          - label:
-              align: CENTER
-              text: $icon_speaker
-              text_font: font_24
-              text_color: 0x888888

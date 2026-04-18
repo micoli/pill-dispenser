@@ -28,3 +28,35 @@ button:
           }
           if (result.empty()) result = "none";
           id(i2c_result).publish_state(result);
+
+  - platform: template
+    name: "Stepper +1 tour"
+    on_press:
+      then:
+        - stepper.set_target:
+            id: my_stepper
+            target: !lambda 'return id(my_stepper).current_position + 2048;'
+
+  - platform: template
+    name: "Stepper -1 tour"
+    on_press:
+      then:
+        - stepper.set_target:
+            id: my_stepper
+            target: !lambda 'return id(my_stepper).current_position - 2048;'
+
+  - platform: template
+    name: "Stepper position zéro"
+    on_press:
+      then:
+        - stepper.set_target:
+            id: my_stepper
+            target: 0
+
+  - platform: template
+    name: "Stepper reset position"
+    on_press:
+      then:
+        - stepper.report_position:
+            id: my_stepper
+            position: 0

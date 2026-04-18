@@ -61,13 +61,13 @@ packages:
   globals:            !include packages/globals.yaml
   colors:             !include packages/colors.yaml
   buttons:            !include packages/buttons.yaml
+  number:             !include packages/numbers.yaml
   interval:           !include packages/interval.yaml
   scripts_display:    !include packages/scripts/scripts_display.yaml
   scripts_navigation: !include packages/scripts/scripts_navigation.yaml
   scripts_boot:       !include packages/scripts/scripts_boot.yaml
   scripts_wheel:      !include packages/scripts/scripts_wheel.yaml
   scripts_dispense:   !include packages/scripts/scripts_dispense.yaml
-  scripts_audio:      !include packages/scripts/scripts_audio.yaml
   audio:              !include packages/audio.yaml
   fonts:              !include packages/fonts.yaml
   lvgl:               !include packages/lvgl/lvgl_base.yaml

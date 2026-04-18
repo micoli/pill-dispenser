@@ -1,0 +1,23 @@
+number:
+  - platform: template
+    name: 0-Wheel
+    min_value: -100
+    max_value: 100
+    step: 1
+    optimistic: true
+    set_action:
+      then:
+        - servo.write:
+            id: servo_rail
+            level: !lambda 'return x/100.0;'
+  - platform: template
+    name: 1-Translate
+    min_value: -40
+    max_value: 100
+    step: 1
+    optimistic: true
+    set_action:
+      then:
+        - servo.write:
+            id: servo_auger
+            level: !lambda 'return x/100.0;'

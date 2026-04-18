@@ -17,12 +17,26 @@ output:
   - platform: pca9685
     id: pca_channel1
     channel: 1
+  - platform: pca9685
+    id: laser_pwm
+    channel: 2
 
 servo:
   - id: servo_rail
     output: pca_channel0
   - id: servo_auger
     output: pca_channel1
+
+ads1115:
+  - address: 0x48
+    id: ads
+    i2c_id: external_i2c
+
+light:
+  - platform: monochromatic
+    name: "Laser"
+    output: laser_pwm
+    id: laser
 
 stepper:
   - platform: uln2003

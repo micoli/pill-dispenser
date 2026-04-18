@@ -27,3 +27,14 @@ sensor:
       name: Magnitude
     status:
       name: Status
+
+  - platform: ads1115
+    multiplexer: 'A0_GND'
+    gain: 6.144
+    name: "Photorésistance"
+    id: photo_sensor
+    update_interval: 500ms
+    filters:
+      - sliding_window_moving_average:
+          window_size: 5
+          send_every: 1
