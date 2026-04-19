@@ -1,9 +1,14 @@
-// En développement, le proxy Vite achemine /data/* → ESP32:80 (pas de CORS).
-// En production, on utilise directement l'URL ESP32 configurée dans localStorage.
-const base = (): string =>
-  import.meta.env.DEV
-    ? ''
-    : (localStorage.getItem('esp32_url') ?? 'http://192.168.2.173')
+// En développement : proxy Vite vers ESP32 (pas de CORS).
+// Servi depuis ESP32 (hostname = IP) : same-origin, chemins relatifs.
+// Servi depuis GitHub Pages : URL ESP32 stockée en localStorage.
+const isServedFromEsp32 = (): boolean =>
+  /^\d+\.\d+\.\d+\.\d+$/.test(window.location.hostname)
+
+const base = (): string => {
+  if (import.meta.env.DEV) return ''
+  if (isServedFromEsp32()) return ''
+  return localStorage.getItem('esp32_url') ?? 'http://192.168.2.173'
+}
 
 // patients_data → /data/patients, silos_data → /data/silos, etc.
 const entityPath = (entityId: string): string =>

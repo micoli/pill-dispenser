@@ -42,6 +42,7 @@ esphome:
     - src/pillUI.h
     - src/pillMechanism.h
     - src/pillQR.h
+    - src/pillProxy.h
   on_boot:
     - priority: 600
       then:

@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => {
 
   // @ts-ignore
   return {
+    base: './',
     plugins: [
       react(),
       VitePWA({
@@ -38,7 +39,7 @@ export default defineConfig(({ mode }) => {
           {
             target: esp32Url,
             changeOrigin: true,
-            configure: (proxy: import('http-proxy').Server) => {
+            configure: (proxy: any) => {
               proxy.on('proxyReq', (proxyReq: { removeHeader: (arg0: string) => void }) => {
                 proxyReq.removeHeader('cookie');
               });
