@@ -1,7 +1,7 @@
 dans le cadre de mon projet pill dispenser, je voudrais:
 
-![img.png](img.png)
-![img_1.png](img_1.png)
+![img.png](full-box.png)
+![img_1.png](full-box-45.png)
 * 
 * creer une application web (surement pwa) en typescript/react, look sympa, architecture moderne, qui servira d'interface pour
     * interagir avec l'esp32 pour stocker et gerer les patients

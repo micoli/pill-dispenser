@@ -26,3 +26,7 @@ compile-upload-pill-dispenser:
 	docker exec -it local-pill-dispenser bash -c \
     		"esphome --dashboard run /config/pill-dispenser.yaml --device 192.168.2.173 --no-logs" \
     		2>&1 | perl -pe 's/\\033\[[0-9;]*[a-zA-Z]//g'
+
+.PHONY: compile-pill-dispenser
+compile-pill-dispenser:
+	docker exec -it local-pill-dispenser bash -c "esphome -q compile /config/pill-dispenser.yaml"

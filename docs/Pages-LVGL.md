@@ -7,6 +7,7 @@
 | `page_wheel` | clic page_home | my_canvas, lbl_silo_info, lbl_wheel_angle | Contrôle roue, boutons ±15° |
 | `page_dispense` | btn_to_dispense | lbl_dispense_list, lbl_dispense_time | Liste prescriptions, btn Dispenser |
 | `page_mechanism` | `dispense_pill` | lbl_mech_step_*, lbl_rail_state, btn_stop | Suivi séquence + STOP urgence |
+| `page_info` | — | qr_canvas, lbl_info_ip, lbl_webapp_status | QR code URL webapp + statut connexion WiFi |
 
 **Conventions UI :**
 - Status bar : 320×35 px

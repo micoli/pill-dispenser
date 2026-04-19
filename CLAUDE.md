@@ -2,20 +2,21 @@
 
 ## Projet
 
-Distributeur automatique de médicaments basé sur ESP32-S3. 8 silos rotatifs, interface tactile LVGL, webapp React pour gestion distante. Données persistées en NVS, API REST sur port 80.
+ESP32-S3-based automatic pill dispenser. 8 rotary silos, LVGL touchscreen interface, React webapp for remote management. Data persisted in NVS, REST API on port 80
 
 ---
 
 ## Dev Tooling
 
-| Action | Commande |
-|--------|----------|
-| Valider config (sans flash) | `docker exec local-pill-dispenser bash -c "cd /config && esphome config pill-dispenser.yaml"` |
-| Flasher | `docker exec local-pill-dispenser bash -c "cd /config && esphome run pill-dispenser.yaml"` |
-| Accès shell Docker | `docker exec -it local-pill-dispenser bash` |
-| Format C++ | `astyle` |
-| Webapp dev | `cd webapp && npm run dev` |
-| Webapp build | `cd webapp && npm run build` |
+| Action                       | Commande |
+|------------------------------|----------|
+| Valider config (sans flash)  | `docker exec local-pill-dispenser bash -c "cd /config && esphome config pill-dispenser.yaml"` |
+| Compiler config (sans flash) | `docker exec local-pill-dispenser bash -c "esphome -q compile /config/pill-dispenser.yaml" ` |
+| Flasher                      | `docker exec local-pill-dispenser bash -c "cd /config && esphome run pill-dispenser.yaml"` |
+| Accès shell Docker           | `docker exec -it local-pill-dispenser bash` |
+| Format C++                   | `astyle` |
+| Webapp dev                   | `cd webapp && npm run dev` |
+| Webapp build                 | `cd webapp && npm run build` |
 
 - Docker mappe `/Users/omichaud/src/esphome/.esphome` → `/config`
 - Commandes non-interactives : utiliser sans `-it`
