@@ -1,20 +1,42 @@
 wifi:
   networks:
-    - ssid: samana-pot-2.4
-      password: aaabbbcc
+    - ssid: !secret wifi_ssid
+      password: !secret wifi_password
 
   ap:
-    ssid: "Aa Fallback Hotspot"
-    password: "kKq6x8AB55wW"
+    ssid: "${ap_ssid}"
+    password: "${ap_password}"
 
   on_connect:
     then:
       - lambda: |-
           lv_label_set_text(id(lbl_boot_wifi), "✅ WiFi");
           lv_obj_set_style_text_color(id(lbl_boot_wifi), lv_color_hex(${color_green}), 0);
+          // Render QR code with local URL
+          auto ips = esphome::wifi::global_wifi_component->wifi_sta_ip_addresses();
+          char ip_buf[esphome::network::IP_ADDRESS_BUFFER_SIZE];
+          ips[0].str_to(ip_buf);
+          std::string url = std::string("http://") + ip_buf + "/";
+          PillQR::render_qr(id(qr_canvas), url.c_str());
+          lv_label_set_text(id(lbl_info_ip), url.c_str());
+          lv_label_set_text(id(lbl_webapp_status), "");
+          // Start background fetch of webapp from GitHub Pages
+          PillDispenser::proxy->start_fetch("${github_pages_url}");
       - script.execute: update_statusbar
       - if:
           condition:
             lambda: 'return !id(boot_done);'
           then:
             - script.execute: complete_boot
+
+  on_disconnect:
+    then:
+      - lambda: |-
+          PillQR::render_ap_qr(id(qr_canvas), "${ap_ssid}", "${ap_password}");
+          lv_label_set_text(id(lbl_info_ip), "http://192.168.4.1/");
+          lv_label_set_text(id(lbl_webapp_status), "${ap_ssid}  |  ${ap_password}");
+      - if:
+          condition:
+            lambda: 'return id(boot_done);'
+          then:
+            - lvgl.page.show: page_info

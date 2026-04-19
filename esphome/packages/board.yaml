@@ -13,8 +13,11 @@ esp32:
       CONFIG_SPIRAM_RODATA: y
       CONFIG_LWIP_MAX_SOCKETS: '25'
       CONFIG_HTTPD_MAX_REQ_HDR_LEN: '16384'
+      CONFIG_MBEDTLS_CERTIFICATE_BUNDLE: y
+      CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_CMN: y
     components:
       - bblanchon/arduinojson>=7.4.2
+      - espressif/qrcode>=0.2.0
     advanced:
       include_builtin_idf_components:
         - littlefs

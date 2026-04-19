@@ -131,6 +131,7 @@ lvgl:
           x: 0
           y: 35
           width: 148
+          height: 200
           hidden: true
           bg_color: 0x1a2a3a
           border_color: 0x447C8B
@@ -144,7 +145,7 @@ lvgl:
                 x: 0
                 y: 0
                 width: 148
-                height: 46
+                height: 40
                 bg_color: 0x203040
                 border_width: 0
                 border_side: BOTTOM
@@ -162,9 +163,9 @@ lvgl:
                       text_font: font_14
             - button:
                 x: 0
-                y: 46
+                y: 40
                 width: 148
-                height: 46
+                height: 40
                 bg_color: 0x203040
                 border_width: 0
                 border_side: BOTTOM
@@ -182,9 +183,9 @@ lvgl:
                       text_font: font_14
             - button:
                 x: 0
-                y: 92
+                y: 80
                 width: 148
-                height: 46
+                height: 40
                 bg_color: 0x203040
                 border_width: 0
                 border_side: BOTTOM
@@ -202,11 +203,13 @@ lvgl:
                       text_font: font_14
             - button:
                 x: 0
-                y: 138
+                y: 120
                 width: 148
-                height: 46
+                height: 40
                 bg_color: 0x203040
                 border_width: 0
+                border_side: BOTTOM
+                border_color: 0x2a3a4a
                 radius: 0
                 on_click:
                   then:
@@ -215,6 +218,24 @@ lvgl:
                 widgets:
                   - label:
                       text: "Mécanisme"
+                      align: CENTER
+                      text_color: 0xDDDDDD
+                      text_font: font_14
+            - button:
+                x: 0
+                y: 160
+                width: 148
+                height: 40
+                bg_color: 0x203040
+                border_width: 0
+                radius: 0
+                on_click:
+                  then:
+                    - script.execute: toggle_nav_menu
+                    - lvgl.page.show: page_info
+                widgets:
+                  - label:
+                      text: "Info / QR"
                       align: CENTER
                       text_color: 0xDDDDDD
                       text_font: font_14
@@ -260,3 +281,4 @@ lvgl:
     - !include page_wheel.yaml
     - !include page_dispense.yaml
     - !include page_mechanism.yaml
+    - !include page_info.yaml

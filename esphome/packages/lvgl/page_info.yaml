@@ -1,0 +1,47 @@
+id: page_info
+skip: false
+bg_opa: TRANSP
+scrollbar_mode: "OFF"
+pad_all: 0
+pad_top: 0
+widgets:
+  - obj:
+      width: 320
+      height: 205
+      y: 35
+      bg_color: ${color_bg}
+      pad_all: 0
+      border_width: 0
+      radius: 0
+      widgets:
+        - canvas:
+            id: qr_canvas
+            width: 160
+            height: 160
+            align: TOP_MID
+            y: 10
+            on_ready:
+              - lambda: |-
+                  static lv_color_t buf[160 * 160];
+                  lv_canvas_set_buffer(id(qr_canvas), buf, 160, 160, LV_IMG_CF_TRUE_COLOR);
+                  lv_canvas_fill_bg(id(qr_canvas), lv_color_hex(0x203040), LV_OPA_COVER);
+        - label:
+            id: lbl_info_ip
+            align: BOTTOM_MID
+            y: -32
+            width: 300
+            height: 24
+            text: "Connexion WiFi..."
+            text_align: CENTER
+            text_color: ${color_green}
+            text_font: font_14
+        - label:
+            id: lbl_webapp_status
+            align: BOTTOM_MID
+            y: -10
+            width: 300
+            height: 20
+            text: ""
+            text_align: CENTER
+            text_color: ${color_muted}
+            text_font: font_12

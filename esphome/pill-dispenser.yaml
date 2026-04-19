@@ -23,6 +23,9 @@ substitutions:
   seek_tolerance_deg: "3.0"
   # Misc
   timezone:        "Europe/Paris"
+  github_pages_url: "https://omichaud.github.io/pill-dispenser"
+  ap_ssid:    "Aa Fallback Hotspot"
+  ap_password: "kKq6x8AB55wW"
   icon_burger_menu: "\U000F035C"
   icon_ok: "\U000F0E1E"
   icon_cancel: "\U000F1398"
@@ -38,6 +41,7 @@ esphome:
     - src/pillLogic.h
     - src/pillUI.h
     - src/pillMechanism.h
+    - src/pillQR.h
   on_boot:
     - priority: 600
       then:
